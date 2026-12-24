@@ -13,6 +13,17 @@ export function filtrar(f) {
   return r;
 }
 export const mini = x => x.g.length && ajustes().fotosEx ? h`<img class="mini" src="${fotoUrl(x, 0)}" crossorigin="anonymous" loading="lazy" alt="" data-foto>` : h`<span class="mini sem">${ic('treino', 20)}</span>`;
+// demonstração: alterna as fotos reais do começo e do fim do movimento
+const PARADO = /stretching/;
+export const temDemo = x => x.g.length > 1 && ajustes().fotosEx;
+export const demo = x => temDemo(x) ? h`<figure class="demo${PARADO.test(x.c) || x.t ? ' lenta' : ''}"><button type="button" data-a="pausarDemo" aria-pressed="false" aria-label="Pausar a demonstração de ${x.n}">${x.g.slice(0, 2).map((_, i) => h`<img src="${fotoUrl(x, i)}" crossorigin="anonymous" alt="${x.n}, ${i ? 'fim' : 'começo'} do movimento" data-foto>`)}<span class="demo-ic">${ic('play', 26)}</span></button><figcaption><span>Toque para pausar. </span>Fotos do projeto free-exercise-db, com autoria não confirmada.</figcaption></figure>` : '';
+export function verDemo(id) {
+  const x = exercicio(id); if (!x) return;
+  folha(x.n, h`${demo(x)}${x.p.length ? h`<ol class="passos">${x.p.map(s => h`<li>${s}</li>`)}</ol>${!x.meu && !x.r ? h`<p class="nota">Tradução automática do original em inglês.</p>` : ''}` : ''}<a class="bt claro largo" href="#/exercicio/${encodeURIComponent(id)}">Ver tudo sobre o exercício</a>`);
+}
+document.addEventListener('load', e => {         // só anima quando as duas fotos chegaram
+  const f = e.target instanceof HTMLImageElement && e.target.closest('.demo'); if (f && [...f.querySelectorAll('img')].every(i => i.complete && i.naturalWidth && !i.classList.contains('falhou'))) f.classList.add('viva-demo');
+}, true);
 document.addEventListener('error', e => {        // foto falhou: tenta o espelho uma vez, depois some
   const i = e.target; if (!(i instanceof HTMLImageElement) || !('foto' in i.dataset)) return;
   const r = fotoReserva(i.src); if (!i.dataset.r && r !== i.src) { i.dataset.r = 1; i.src = r; } else i.classList.add('falhou');
@@ -30,9 +41,9 @@ const atualizaLib = () => { document.getElementById('lib-r').innerHTML = resulta
 
 export function telaExercicio(id) {
   const x = exercicio(id); if (!x) return { titulo: 'Exercício', volta: 'exercicios', html: vazio('Exercício não encontrado', 'Ele pode ter sido excluído.') };
-  const p = pref(id), hist = historicoEx(id), rec = recordesEx(id), fotos = x.g.length && ajustes().fotosEx;
+  const p = pref(id), hist = historicoEx(id), rec = recordesEx(id);
   return { titulo: x.n, aba: 'treino', volta: 'exercicios', acao: h`<button class="so-ic ${p.fav ? 'ligado' : ''}" type="button" data-a="favEx" data-id="${id}" aria-label="${p.fav ? 'Tirar dos favoritos' : 'Favoritar'}" aria-pressed="${!!p.fav}">${ic('estrela')}</button>`,
-    html: h`${fotos ? h`<figure class="fotos-ex">${x.g.map((_, i) => h`<img src="${fotoUrl(x, i)}" crossorigin="anonymous" loading="lazy" alt="${x.n}, posição ${i + 1}" data-foto>`)}<figcaption>Fotos carregadas do projeto free-exercise-db. Autoria não confirmada.</figcaption></figure>` : ''}
+    html: h`${demo(x)}
     <div class="etq"><span>${NIVEIS[x.l] || x.l}</span><span>${EQUIP[x.q] || x.q}</span><span>${CATEG[x.c] || x.c}</span>${x.meu ? h`<span>Criado por mim</span>` : ''}</div>
     <section class="cartao dupla-corpo">${corpoEx(x)}<div><h3>Principal</h3><p>${x.m.map(m => MUSCULOS[m]).join(', ')}</p>${x.s.length ? h`<h3>Também trabalha</h3><p>${x.s.map(m => MUSCULOS[m]).join(', ')}</p>` : ''}</div></section>
     ${x.p.length ? h`<section class="cartao"><h2>Execução</h2><ol class="passos">${x.p.map(s => h`<li>${s}</li>`)}</ol>${!x.meu && !x.r ? h`<p class="nota">Tradução automática do original em inglês. Em caso de dúvida, peça ajuda a um profissional.</p>` : ''}</section>` : ''}
@@ -56,6 +67,7 @@ export function escolherExercicio(titulo = 'Escolher exercício', sugestoes = []
 }
 const atualizaPk = () => { document.getElementById('pk-r').innerHTML = resultado(P, 'pegarEx', 'pkMais').s; };
 reg({
+  pausarDemo: (_, el) => { const p = el.closest('.demo').classList.toggle('pausada'); el.setAttribute('aria-pressed', p); },
   libMais: () => { F.n += 60; atualizaLib(); }, pkMais: () => { P.n += 60; atualizaPk(); },
   pegarEx: ({ id }) => { escolhido = exercicio(id); fecharFolha(); },
   criarEPegar: async () => { const o = await formExercicio(); if (o) { escolhido = exercicio(o.id); fecharFolha(); } },

@@ -5,7 +5,7 @@ import { exercicio, MUSCULOS, ajustes, pref, passoDe, substitutos } from './comu
 import { sugerir, aplicarSemana, semanaDoPrograma, contaSerie, aquecimento, anilhas, umRM, cargaPara, volume, f2 } from './calculos.js';
 import { historicoEx, txtSerie, recordesDaSessao, volumeSessao } from './registros.js';
 import { programaAtivo } from './planos.js';
-import { escolherExercicio } from './exercicios.js';
+import { escolherExercicio, temDemo, verDemo } from './exercicios.js';
 import { ir, pintar, rota } from './rotas.js';
 
 export let S = null;
@@ -66,7 +66,7 @@ function linhaSerie(e, s, i, ei) {
 }
 function cartaoEx(e, ei) {
   const x = exercicio(e.id), bloco = ['amrap', 'emom'].includes(e.tecnica), ok = e.series.length && e.series.every(s => s.ok);
-  return h`<article class="cartao ex ${ok ? 'pronto' : ''}" id="ex-${ei}"><header><a href="#/exercicio/${encodeURIComponent(e.id)}">${e.grupo ? h`<i class="grupo">${e.grupo}</i>` : ''}<span><b>${e.nome}</b><small>${bloco ? `${e.tecnica.toUpperCase()} · ${e.minutos} min · ${e.min} rep por volta` : `${e.min === e.max ? e.min : `${e.min} a ${e.max}`} ${e.tempo ? 's' : 'rep'} · descanso ${e.descanso}s${e.tecnica === 'drop' ? ' · drop set no fim' : e.tecnica === 'restpause' ? ' · rest-pause no fim' : ''}`}</small></span></a><button class="so-ic" type="button" data-a="menuEx" data-e="${ei}" aria-label="Opções de ${e.nome}">${ic('menu')}</button></header>
+  return h`<article class="cartao ex ${ok ? 'pronto' : ''}" id="ex-${ei}"><header><a href="#/exercicio/${encodeURIComponent(e.id)}">${e.grupo ? h`<i class="grupo">${e.grupo}</i>` : ''}<span><b>${e.nome}</b><small>${bloco ? `${e.tecnica.toUpperCase()} · ${e.minutos} min · ${e.min} rep por volta` : `${e.min === e.max ? e.min : `${e.min} a ${e.max}`} ${e.tempo ? 's' : 'rep'} · descanso ${e.descanso}s${e.tecnica === 'drop' ? ' · drop set no fim' : e.tecnica === 'restpause' ? ' · rest-pause no fim' : ''}`}</small></span></a>${x && (temDemo(x) || x.p.length) ? h`<button class="so-ic" type="button" data-a="verDemo" data-id="${e.id}" aria-label="Ver como se faz ${e.nome}">${ic('play')}</button>` : ''}<button class="so-ic" type="button" data-a="menuEx" data-e="${ei}" aria-label="Opções de ${e.nome}">${ic('menu')}</button></header>
     ${e.sug ? h`<p class="sugestao ${e.sug.tipo}">${ic({ sobe: 'sobe', desce: 'desce' }[e.sug.tipo] || 'frente', 18)} ${e.sug.motivo}</p>` : ''}${e.dica ? h`<p class="dica">${ic('nota', 16)} ${e.dica}</p>` : ''}
     ${bloco ? blocoHtml(e, ei) : h`<div class="series">${e.series.map((s, i) => linhaSerie(e, s, i, ei))}</div><button class="bt claro largo baixo" type="button" data-a="addSerie" data-e="${ei}">${ic('mais', 18)} Série</button>`}
     ${e.nota ? h`<p class="dica">${ic('edita', 16)} ${e.nota}</p>` : ''}</article>`;
@@ -140,6 +140,7 @@ reg({
   tirarSerie: async d => { S.ex[+d.e].series.splice(+d.s, 1); fecharFolha(); await guardar(); redesenha(+d.e); },
   addSerie: async ({ e }) => { S.ex[+e].series.push({ t: 'N', ok: false }); await guardar(); redesenha(+e); },
   addEx: async () => { const x = await escolherExercicio(); if (x) { S.ex.push(montarItem({ id: x.i, series: 3, min: x.t ? 30 : 8, max: x.t ? 45 : 12, rir: 2, descanso: 90 })); await guardar(); pintar(); document.getElementById('ex-' + (S.ex.length - 1))?.scrollIntoView(); } },
+  verDemo: ({ id }) => verDemo(id),
   menuEx: ({ e }) => { const i = +e, x = S.ex[i]; folha(x.nome, h`<div class="lista"><button class="item" type="button" data-a="trocarEx" data-e="${e}">${ic('troca')}<span class="item-t"><b>Trocar exercício</b><small>Aparelho ocupado, dor ou preferência</small></span></button>
       <button class="item" type="button" data-a="notaEx" data-e="${e}">${ic('nota')}<span class="item-t"><b>Nota</b><small>${x.nota || 'Como foi, regulagem, dor'}</small></span></button><button class="item" type="button" data-a="aquecerEx" data-e="${e}">${ic('raio')}<span class="item-t"><b>Adicionar aquecimento</b><small>Séries leves até a carga de hoje</small></span></button>
       <button class="item" type="button" data-a="anilhasEx" data-e="${e}">${ic('treino')}<span class="item-t"><b>Calcular anilhas</b></span></button><button class="item" type="button" data-a="descEx" data-e="${e}">${ic('relogio')}<span class="item-t"><b>Mudar descanso</b><small>${x.descanso} segundos</small></span></button>

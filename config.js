@@ -4,9 +4,9 @@
 // NUNCA coloque aqui uma "chave privada" ou arquivo de conta de serviço.
 window.CARGA_CONFIG = {
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: ''
+    apiKey: 'AIzaSyAC13RjosPPW96nmtrQLr9XBW9dt-epwtI',
+    authDomain: 'iron-rats.firebaseapp.com',
+    projectId: 'iron-rats',
+    appId: '1:768348567641:web:84c5ad3707005337c0d948'
   }
 };

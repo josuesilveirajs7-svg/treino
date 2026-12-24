@@ -9,6 +9,7 @@ Dá para fazer tudo pelo celular.
 
 1. Entre em console.firebase.google.com com a sua conta Google e toque em **Criar um projeto**. O nome pode ser `iron-rats`. O Google Analytics pode ficar desligado.
 2. Abra **Authentication → Vamos começar**, escolha **E-mail/senha**, ative a primeira chave e salve.
+   Para o botão **Continuar com o Google**: em **Authentication → Método de login → Adicionar provedor**, ative **Google** e escolha o e-mail de suporte. Depois, em **Authentication → Configurações → Domínios autorizados**, adicione o endereço do site sem `https://` e sem a pasta, por exemplo `SEU-USUARIO.github.io`. Por último, mude `google` para `true` no `config.js`.
 3. Abra **Firestore Database → Criar banco de dados**. Escolha a região `southamerica-east1 (São Paulo)`, que não pode ser trocada depois, e o **modo de produção**.
 4. Ainda no Firestore, abra a aba **Regras**, apague o que estiver lá, cole todo o conteúdo de `firestore.rules` e toque em **Publicar**. São elas que impedem uma pessoa de ver os dados da outra.
 5. Toque na engrenagem → **Configurações do projeto → Geral → Seus apps** e no ícone `</>` (Web). Registre o app sem marcar o Hosting.

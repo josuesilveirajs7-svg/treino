@@ -89,3 +89,5 @@ html:has(body.noite) { background: #101215; } .abrindo { min-height: 90dvh; disp
 .cores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .cores .escolha > span { place-items: center; min-height: 58px; padding: 6px; } .regras { padding: 4px 16px; gap: 4px; } .regras[open] { padding-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 350px) { .serie { grid-template-columns: 34px 1fr 1fr 40px 50px; gap: 4px; } .rapidos { grid-template-columns: 1fr; } }
+.bt.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.ou { text-align: center; color: var(--fraco, inherit); margin: 4px 0; }

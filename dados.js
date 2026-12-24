@@ -8,11 +8,14 @@ export const COLECOES = ['perfil','ajustes','exercicios','exercicio_prefs','roti
 const cfg = window.CARGA_CONFIG?.firebase || {};
 export const temServidor = !!(cfg.apiKey && cfg.projectId);
 const app = temServidor ? F.initializeApp(cfg) : null;
-export const auth = app && F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] });
+export const auth = app && F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence], popupRedirectResolver: F.browserPopupRedirectResolver });
 export const nuvem = app && F.getFirestore(app);
 if (auth) auth.languageCode = 'pt-BR';
 if (app && cfg.emulador) { F.connectAuthEmulator(auth, `http://${cfg.emulador}:9099`, { disableWarnings: true }); F.connectFirestoreEmulator(nuvem, cfg.emulador, 8080); }   // só para testes
 export { F };
+const google = () => { const g = new F.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return g; };
+export const entrarGoogle = () => F.signInWithPopup(auth, google());
+export const temSenha = () => !auth?.currentUser || auth.currentUser.providerData.some(p => p.providerId === 'password');     // quem entrou só pelo Google não tem senha
 const pasta = (u, nome) => F.collection(nuvem, 'usuarios', u, nome);
 const chaveDoc = (col, id) => `${col}~${encodeURIComponent(id)}`;
 
@@ -265,7 +268,9 @@ export function apagarBancoLocal(u = uid) {
 export async function excluirConta(senha) {
   if (uid && auth) {
     const eu = auth.currentUser; if (!eu || eu.uid !== uid) throw new Error('Entre na conta de novo para poder excluir.');
-    await F.reauthenticateWithCredential(eu, F.EmailAuthProvider.credential(eu.email, senha));    // confere a senha antes de apagar qualquer coisa
+    // confirma quem é antes de apagar qualquer coisa
+    if (temSenha()) await F.reauthenticateWithCredential(eu, F.EmailAuthProvider.credential(eu.email, senha));
+    else { const g = google(); g.setCustomParameters({ login_hint: eu.email }); await F.reauthenticateWithPopup(eu, g); }
     // marca a conta como excluída: outro celular ainda aberto não consegue reenviar dados
     await F.setDoc(F.doc(nuvem, 'excluidas', uid), {}).catch(e => { if (e.code !== 'permission-denied') throw e; });     // já marcada em uma tentativa anterior
     const linha = F.doc(nuvem, 'competicao', uid), g = await F.getDoc(linha);

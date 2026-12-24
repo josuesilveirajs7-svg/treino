@@ -9,6 +9,6 @@ window.CARGA_CONFIG = {
     projectId: 'iron-rats',
     appId: '1:768348567641:web:84c5ad3707005337c0d948'
   },
-  // Mude para true depois de ativar o Google no Firebase (LEIA-ME, passo 1).
-  google: false
+  // Só deixe true se você ativou o Google no Firebase (LEIA-ME, passo 1).
+  google: true
 };

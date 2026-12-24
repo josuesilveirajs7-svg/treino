@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Rats: treino e dieta</title>
+<meta name="description" content="Registre, acompanhe e analise seu treino e sua dieta, mesmo sem internet.">
+<meta name="theme-color" content="#e9ebed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Rats">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<link rel="icon" href="./icone-192.png">
+<link rel="preload" href="./archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./estilo.css">
+<script>try { var t = localStorage.getItem('carga-tema') || 'auto'; document.documentElement.dataset.tema = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : t; } catch (e) {}</script>
+</head>
+<body class="fora">
+<header id="topo"></header>
+<main id="tela"><div class="vazio"><b>Abrindo…</b></div></main>
+<a id="retoma" href="#/sessao" hidden><span id="retoma-t"></span>Voltar ao treino</a>
+<div id="descanso" role="timer" hidden><button type="button" data-a="descansoMais" data-d="-15" aria-label="Tirar 15 segundos">−15</button><span id="desc-t"></span><button type="button" data-a="descansoMais" data-d="15" aria-label="Somar 15 segundos">+15</button><button type="button" data-a="descansoFim">Pular</button><i id="desc-b"></i></div>
+<nav id="nav" aria-label="Principal"></nav>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<noscript>Este app precisa de JavaScript ligado.</noscript>
+<script src="./config.js"></script>
+<script src="./supabase.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

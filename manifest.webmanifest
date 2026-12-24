@@ -1,0 +1,23 @@
+{
+  "name": "Gym Rats: treino e dieta",
+  "short_name": "Gym Rats",
+  "description": "Registre, acompanhe e analise seu treino e sua dieta, mesmo sem internet.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14171a",
+  "theme_color": "#14171a",
+  "categories": ["health", "fitness", "food"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Treino", "url": "./index.html#/treino" },
+    { "name": "Diário alimentar", "url": "./index.html#/dieta" }
+  ]
+}

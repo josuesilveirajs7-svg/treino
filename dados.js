@@ -1,14 +1,20 @@
-// Banco local (IndexedDB), fila offline e sincronização com o Supabase.
+// Banco local (IndexedDB), fila offline e sincronização com o Firebase.
+import * as F from './firebase.js';
+import { reduzirFoto } from './ui.js';
 export const COLECOES = ['perfil','ajustes','exercicios','exercicio_prefs','rotinas','programas','sessoes','cardios',
   'pesos','medidas','fotos','diario','alimentos','receitas','planos_alimentares','compras','agua','suplementos',
   'suplemento_tomadas','jejuns','habitos','desafios','conquistas','lembretes'];
 
-const cfg = window.CARGA_CONFIG || {};
-export const temServidor = /^https?:\/\//.test(cfg.supabaseUrl || '') && !!cfg.supabaseKey;
-export const sb = temServidor && window.supabase
-  ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } })
-  : null;
+const cfg = window.CARGA_CONFIG?.firebase || {};
+export const temServidor = !!(cfg.apiKey && cfg.projectId);
+const app = temServidor ? F.initializeApp(cfg) : null;
+export const auth = app && F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] });
+export const nuvem = app && F.getFirestore(app);
+if (auth) auth.languageCode = 'pt-BR';
+if (app && cfg.emulador) { F.connectAuthEmulator(auth, `http://${cfg.emulador}:9099`, { disableWarnings: true }); F.connectFirestoreEmulator(nuvem, cfg.emulador, 8080); }   // só para testes
+export { F };
+const pasta = (u, nome) => F.collection(nuvem, 'usuarios', u, nome);
+const chaveDoc = (col, id) => `${col}~${encodeURIComponent(id)}`;
 
 let db = null, uid = null;
 const mem = {};                       // colecao -> Map(id -> {dados, em, ex})
@@ -105,12 +111,12 @@ export async function salvarFoto(id, blob) {
 export async function lerFoto(id) {
   const f = await req(db.transaction('fotos').objectStore('fotos').get(id));
   if (f) return new Blob([f.bytes], { type: f.tipo });
-  if (!uid || !sb || !navigator.onLine) return null;
-  const { data } = await sb.storage.from('fotos').download(`${uid}/${id}.jpg`);
-  if (!data) return null;
-  const bytes = await data.arrayBuffer();
+  if (!uid || !auth?.currentUser || !navigator.onLine) return null;
+  const g = await F.getDoc(F.doc(pasta(uid, 'fotos'), id));
+  if (!g.exists()) return null;
+  const bytes = g.data().b.toUint8Array().slice().buffer;
   await req(db.transaction('fotos', 'readwrite').objectStore('fotos').put({ bytes, tipo: 'image/jpeg' }, id));
-  return data;
+  return new Blob([bytes], { type: 'image/jpeg' });
 }
 export async function apagarFoto(id) {
   const tx = db.transaction(['fotos', 'fila_fotos'], 'readwrite'), p = fim(tx);
@@ -126,19 +132,20 @@ async function contarPendentes() {
   estado.pendentes = a + b; avisar('sinc');
 }
 let relogio = null, espera = 5000, emCurso = null;
-export function agendar(ms = 1500) { clearTimeout(relogio); if (uid && sb) relogio = setTimeout(() => sincronizar(), ms); }
+export function agendar(ms = 1500) { clearTimeout(relogio); if (uid && auth) relogio = setTimeout(() => sincronizar(), ms); }
 export function sincronizar() { return emCurso ||= rodar().finally(() => { emCurso = null; }); }
 
-const ehRede = e => !navigator.onLine || /fetch|network|load failed|timeout|abort/i.test(e?.message || '') || e?.status === 0 || e?.status >= 500 || e?.status === 429;
+const ehRede = e => !navigator.onLine || /network|unavailable|deadline|timeout|cancelled|aborted|internal/i.test(e?.code || '') || /failed to fetch|load failed|networkerror/i.test(e?.message || '');
+const explicar = e => /resource-exhausted/.test(e.code) ? 'O limite gratuito do servidor acabou por hoje. Seus registros estão salvos aqui e sobem depois.'
+  : /permission-denied/.test(e.code) ? 'O servidor recusou o acesso. Confira se as regras (firestore.rules) foram publicadas no Firebase.'
+  : /not-found|failed-precondition/.test(e.code) ? 'O banco Firestore ainda não foi criado no Firebase.'
+  : ehRede(e) ? 'Sem conexão com o servidor. Tento de novo sozinho.' : 'Erro ao sincronizar: ' + (e.message || e);
 
 async function rodar() {
-  if (!uid || !sb || !navigator.onLine) return false;
+  if (!uid || !auth || !navigator.onLine) return false;
   const meuUid = uid, meuDb = db;
-  const { data: { session } = {}, error } = await sb.auth.getSession();
-  if (!session || session.user.id !== meuUid) {
-    if (!ehRede(error)) { estado.precisaEntrar = true; avisar('sinc'); }
-    return false;
-  }
+  await auth.authStateReady();
+  if (auth.currentUser?.uid !== meuUid) { estado.precisaEntrar = true; avisar('sinc'); return false; }
   estado.precisaEntrar = false; estado.sincronizando = true; estado.erro = ''; avisar('sinc');
   try {
     await enviar(meuDb, meuUid); await enviarFotos(meuDb, meuUid);
@@ -147,9 +154,11 @@ async function rodar() {
     estado.ultima = new Date().toISOString(); await meta('ultima', estado.ultima);
     espera = 5000;
     if (mudou) avisar('dados');
+    avisar('ok');
     return true;
   } catch (e) {
-    estado.erro = ehRede(e) ? 'Sem conexão com o servidor. Tento de novo sozinho.' : 'Erro ao sincronizar: ' + (e.message || e);
+    if (/^auth\/(user-|invalid-user)/.test(e.code || '')) { estado.precisaEntrar = true; return false; }     // senha trocada ou conta apagada em outro lugar
+    estado.erro = explicar(e);
     espera = Math.min(espera * 2, 300000); agendar(espera);
     return false;
   } finally {
@@ -165,19 +174,22 @@ async function enviar(d, u) {
   for (const col in porCol) {
     for (let i = 0; i < porCol[col].length; i += 100) {
       const lote = porCol[col].slice(i, i + 100);
-      const linhas = [];
-      for (const f of lote) {
-        const r = mem[col].get(f.id);
-        if (r) linhas.push({ user_id: u, id: f.id, dados: r.dados, atualizado_em: r.em, excluido: r.ex });
-      }
-      const mandar = async ls => { const { error, status } = await sb.from(col).upsert(ls, { onConflict: 'user_id,id' }); if (error) throw Object.assign(new Error(error.message), { status }); };
-      try { await mandar(linhas); await tirarDaFila(d, linhas.map(l => ({ col, id: l.id, em: l.atualizado_em }))); }
+      const linhas = lote.map(f => [f.id, mem[col].get(f.id)]).filter(x => x[1]);
+      const mandar = ls => { const b = F.writeBatch(nuvem); for (const [id, r] of ls) b.set(F.doc(pasta(u, 'registros'), chaveDoc(col, id)), { c: col, i: id, d: JSON.stringify(r.dados), em: Date.parse(r.em), ex: r.ex, s: F.serverTimestamp() }); return b.commit(); };
+      const saiu = ([id, r]) => ({ col, id, em: r.em });
+      try { await mandar(linhas); await tirarDaFila(d, linhas.map(saiu)); }
       catch (e) {
-        if (ehRede(e) || e.status === 401 || e.status === 404) throw e;
-        // um registro ruim não pode travar os outros
+        if (!/permission-denied|invalid-argument/.test(e.code)) throw e;
+        await auth.currentUser.reload();        // conta excluída em outro aparelho: cai no pedido de login
+        // um registro recusado não pode travar os outros
         for (const l of linhas) {
-          try { await mandar([l]); await tirarDaFila(d, [{ col, id: l.id, em: l.atualizado_em }]); }
-          catch (e2) { if (ehRede(e2)) throw e2; estado.recusados.push(`${col}: ${e2.message}`); }
+          try { await mandar([l]); await tirarDaFila(d, [saiu(l)]); }
+          catch (e2) {
+            if (!/permission-denied|invalid-argument/.test(e2.code)) throw e2;
+            const g = await F.getDoc(F.doc(pasta(u, 'registros'), chaveDoc(col, l[0])));
+            if (g.exists() && g.data().em > Date.parse(l[1].em)) await tirarDaFila(d, [saiu(l)]);   // o servidor já tem uma edição mais nova
+            else estado.recusados.push(`${col}: ${e2.message}`);
+          }
         }
       }
     }
@@ -193,45 +205,40 @@ async function tirarDaFila(d, itens) {
 }
 async function enviarFotos(d, u) {
   for (const f of await req(d.transaction('fila_fotos').objectStore('fila_fotos').getAll())) {
-    const caminho = `${u}/${f.id}.jpg`;
+    const alvo = F.doc(pasta(u, 'fotos'), f.id);
     if (f.op === 'enviar') {
       const foto = await req(d.transaction('fotos').objectStore('fotos').get(f.id));
       if (foto) {
-        const { error } = await sb.storage.from('fotos').upload(caminho, new Blob([foto.bytes], { type: foto.tipo }), { upsert: true, contentType: foto.tipo });
-        if (error) throw error;
+        let bytes = foto.bytes;                 // cada documento do Firestore aceita até 1 MB
+        for (const [lado, q] of [[1280, .75], [1024, .7], [800, .6]]) { if (bytes.byteLength < 900000) break; bytes = await (await reduzirFoto(new Blob([foto.bytes], { type: foto.tipo }), lado, q)).arrayBuffer(); }
+        await F.setDoc(alvo, { b: F.Bytes.fromUint8Array(new Uint8Array(bytes)), s: F.serverTimestamp() });
       }
-    } else { const { error } = await sb.storage.from('fotos').remove([caminho]); if (error) throw error; }
+    } else { const b = F.writeBatch(nuvem); b.delete(alvo); await b.commit(); }
     await req(d.transaction('fila_fotos', 'readwrite').objectStore('fila_fotos').delete(f.id));
   }
 }
 async function baixar(d) {
-  let cursor = await req(d.transaction('meta').objectStore('meta').get('cursor'));
-  let mudou = false, primeira = true;
+  const cursor = await req(d.transaction('meta').objectStore('meta').get('cursor')) || 0, reg = pasta(uid, 'registros');
+  let mudou = false, ultimo = null;
   for (;;) {
-    // na primeira página volta 30 s para não perder gravações simultâneas de outro aparelho
-    const desde = !cursor ? '1970-01-01T00:00:00Z' : primeira ? new Date(Date.parse(cursor) - 30000).toISOString() : cursor;
-    const { data, error, status } = await sb.rpc('novidades', { desde, limite: 500 });
-    if (error) throw Object.assign(new Error(error.message), { status });
+    // volta 30 s para não perder gravações simultâneas de outro aparelho
+    const { docs } = await F.getDocs(F.query(reg, F.orderBy('s'), F.startAfter(ultimo || F.Timestamp.fromMillis(Math.max(0, cursor - 30000))), F.limit(500)));
     if (d !== db) return false;
-    if (data.length) {
+    if (docs.length) {
       const tx = d.transaction(['registros', 'meta', 'fila'], 'readwrite'), p = fim(tx);
-      for (const l of data) {
-        if (!mem[l.tabela]) continue;
-        const loc = mem[l.tabela].get(l.id), em = new Date(l.atualizado_em).toISOString();
-        if (loc && Date.parse(loc.em) >= Date.parse(em)) continue;
-        const r = { dados: l.dados, em, ex: l.excluido };
-        mem[l.tabela].set(l.id, r); mudou = true;
-        tx.objectStore('registros').put({ col: l.tabela, id: l.id, ...r });
-        tx.objectStore('fila').delete([l.tabela, l.id]);
+      for (const x of docs) {
+        const l = x.data(); if (!mem[l.c]) continue;
+        const loc = mem[l.c].get(l.i); if (loc && Date.parse(loc.em) >= l.em) continue;
+        const r = { dados: JSON.parse(l.d), em: new Date(l.em).toISOString(), ex: l.ex };
+        mem[l.c].set(l.i, r); mudou = true;
+        tx.objectStore('registros').put({ col: l.c, id: l.i, ...r });
+        tx.objectStore('fila').delete([l.c, l.i]);
       }
-      const ult = data[data.length - 1].servidor_em;
-      if (!cursor || Date.parse(ult) >= Date.parse(cursor)) cursor = ult;
-      tx.objectStore('meta').put(cursor, 'cursor');
+      ultimo = docs.at(-1);
+      tx.objectStore('meta').put(Math.max(cursor, ultimo.data().s.toMillis()), 'cursor');
       await p;
-      if (primeira && data.length === 500) { cursor = ult; }
     }
-    primeira = false;
-    if (data.length < 500) return mudou;
+    if (docs.length < 500) return mudou;
   }
 }
 
@@ -255,18 +262,20 @@ export function apagarBancoLocal(u = uid) {
   if (u === uid && db) { db.close(); db = null; }
   return new Promise((ok, no) => { const r = indexedDB.deleteDatabase(nomeBanco(u)); r.onsuccess = () => ok(); r.onerror = () => no(r.error); r.onblocked = () => ok(); });
 }
-export async function excluirConta() {
-  if (uid && sb) {
-    for (;;) {                                  // apaga as fotos do servidor primeiro
-      const { data, error } = await sb.storage.from('fotos').list(uid, { limit: 100 });
-      if (error) throw error;
-      if (!data.length) break;
-      const { error: e2 } = await sb.storage.from('fotos').remove(data.map(f => `${uid}/${f.name}`));
-      if (e2) throw e2;
+export async function excluirConta(senha) {
+  if (uid && auth) {
+    const eu = auth.currentUser; if (!eu || eu.uid !== uid) throw new Error('Entre na conta de novo para poder excluir.');
+    await F.reauthenticateWithCredential(eu, F.EmailAuthProvider.credential(eu.email, senha));    // confere a senha antes de apagar qualquer coisa
+    // marca a conta como excluída: outro celular ainda aberto não consegue reenviar dados
+    await F.setDoc(F.doc(nuvem, 'excluidas', uid), {}).catch(e => { if (e.code !== 'permission-denied') throw e; });     // já marcada em uma tentativa anterior
+    const linha = F.doc(nuvem, 'competicao', uid), g = await F.getDoc(linha);
+    if (g.exists()) { const b = F.writeBatch(nuvem); b.delete(linha); if (g.data().chave) b.delete(F.doc(nuvem, 'apelidos', g.data().chave)); await b.commit(); }
+    for (const nome of ['fotos', 'registros']) for (;;) {
+      const { docs } = await F.getDocs(F.query(pasta(uid, nome), F.limit(nome === 'fotos' ? 10 : 300)));
+      if (!docs.length) break;
+      const b = F.writeBatch(nuvem); docs.forEach(x => b.delete(x.ref)); await b.commit();
     }
-    const { error } = await sb.rpc('excluir_minha_conta');
-    if (error) throw error;
-    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    await F.deleteUser(eu);
   }
   await apagarBancoLocal();
 }

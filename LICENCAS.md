@@ -7,7 +7,7 @@
 | Alimentos brasileiros (`taco.json`) | Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/UNICAMP, 2011 | Reprodução permitida com citação da fonte. Versão em JSON de github.com/IgorFZ/taco-br (MIT). |
 | Produtos industrializados | Open Food Facts | Dados sob ODbL, © colaboradores do Open Food Facts. Consultados na hora, sem misturar com a TACO. |
 | Leitor de código (`zxing.js`, `zxing_reader.wasm`) | zxing-wasm e zxing-cpp | MIT e Apache 2.0 |
-| Login e sincronização (`supabase.js`) | supabase-js | MIT |
+| Login e sincronização (`firebase.js`) | Firebase JS SDK, versão 13.5.1 | Apache 2.0 |
 | Letra (`archivo.woff2`) | Archivo | SIL Open Font License 1.1 |
 | Tradução automática das instruções | modelo inglês–português da Mozilla | Textos marcados no app como "Tradução automática". |
 

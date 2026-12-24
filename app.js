@@ -1,11 +1,11 @@
 // Ponto de partida: abre os dados, cuida do login, desenha as telas e atualiza o app.
 import { h, ic, reg, acoes, aviso, folha, fecharFolha, fecharTudo, $, $$ } from './ui.js';
-import { sb, temServidor, estado, usuario, abrir, sincronizar, agendar, aoMudar, meta } from './dados.js';
+import { auth, F, temServidor, estado, usuario, abrir, sincronizar, agendar, aoMudar, meta } from './dados.js';
 import { perfil, ajustes, carregarCatalogo } from './comum.js';
 import { definirDesenho, rota, ir, pintar } from './rotas.js';
 import { carregarTaco } from './alimentos.js';
 import { telaHoje } from './inicio.js';
-import { telaEntrar, telaInicio0, telaMais, telaPerfil, telaMetas, telaAjustes, telaSobre, aplicarTema, corBarra, textoSinc, definirModo, oferecerImportar } from './conta.js';
+import { telaEntrar, telaInicio0, telaMais, telaPerfil, telaMetas, telaAjustes, telaSobre, aplicarTema, corBarra, textoSinc, oferecerImportar } from './conta.js';
 import { telaTreino, telaRotinas, telaRotina, telaModelos, telaCalendario } from './planos.js';
 import { telaExercicios, telaExercicio } from './exercicios.js';
 import { telaSessao, telaFerramentas, retomar, S, limparSessao } from './sessao.js';
@@ -17,14 +17,14 @@ import { telaCardapio, telaCompras } from './cardapio.js';
 import { telaHabitos, telaConquistas, verificarConquistas } from './habitos.js';
 import { telaCapa, passouEntrada } from './entrada.js';
 import { telaCompeticao } from './ranking.js';
-import { telaLembretes, renovarInscricao } from './lembretes.js';
+import { telaLembretes } from './lembretes.js';
 
 const TELAS = { hoje: telaHoje, treino: telaTreino, rotinas: telaRotinas, rotina: telaRotina, modelos: telaModelos, calendario: telaCalendario, exercicios: telaExercicios, exercicio: telaExercicio, sessao: telaSessao, ferramentas: telaFerramentas, cardio: telaCardio, 'cardio-ativo': telaCardioAtivo, historico: p => p ? telaSessaoFeita(p) : telaHistorico(), evolucao: telaEvolucao, musculos: telaMusculos, corpo: telaCorpo, recordes: telaRecordes, relatorios: telaRelatorios, dieta: telaDieta, cardapio: telaCardapio, receitas: telaReceitas, receita: telaReceita, compras: telaCompras, agua: telaAgua, nutrientes: telaNutrientes, habitos: telaHabitos, conquistas: telaConquistas, lembretes: telaLembretes, competicao: telaCompeticao, mais: telaMais, perfil: telaPerfil, metas: telaMetas, ajustes: telaAjustes, sobre: telaSobre, entrar: telaEntrar };
-let pronto = false, atual = null, erroBaixar = '', recuperando = false;
+let pronto = false, atual = null, erroBaixar = '';
 const semConta = () => !temServidor || localStorage.getItem('carga-local') === '1';
 const nav = aba => h`<div>${[['hoje', 'hoje', 'Hoje'], ['treino', 'treino', 'Treino'], 0, ['dieta', 'dieta', 'Dieta'], ['evolucao', 'evol', 'Evolução']].map(x => x ? h`<a href="#/${x[0]}" class="${aba === x[0] ? 'on' : ''}">${ic(x[1])}${x[2]}</a>` : h`<button type="button" data-a="rapido" aria-label="Registrar">${ic('mais', 28)}</button>`)}</div>`;
 function escolherTela() {
-  const [r, ...p] = rota().split('/'); if (recuperando) { definirModo('nova'); return telaEntrar(); } const pedir = !usuario() && (!semConta() || (temServidor && r === 'entrar')); if (!usuario() && !passouEntrada() && (pedir || !perfil())) return telaCapa(); if (pedir) return telaEntrar();
+  const [r, ...p] = rota().split('/'); const pedir = !usuario() && (!semConta() || (temServidor && r === 'entrar')); if (!usuario() && !passouEntrada() && (pedir || !perfil())) return telaCapa(); if (pedir) return telaEntrar();
   if (!perfil()) return erroBaixar ? { fora: true, html: h`<div class="capa"><h1>Quase lá</h1><section class="cartao"><p>${erroBaixar}</p><button class="bt largo" type="button" data-a="tentarBaixar">Tentar de novo</button><button class="bt claro largo" type="button" data-a="comecarDoZero">Minha conta é nova, começar</button></section></div>` } : telaInicio0();
   return (TELAS[r] || telaHoje)(p.join('/') ? decodeURIComponent(p.join('/')) : undefined);
 }
@@ -42,19 +42,17 @@ reg({
   voltar: ({ r }) => { if (hist > 0) { hist -= 2; history.back(); } else ir(r); }, fazR: (d, el, e) => { fecharFolha(); return acoes[d.f](d, el, e); },
   tentarBaixar: async (_, el) => { el.disabled = true; await primeiraVez(); desenhar(true); }, comecarDoZero: () => { erroBaixar = ''; desenhar(true); },
 });
-async function primeiraVez() { erroBaixar = ''; if (!usuario() || perfil() || await meta('ultima')) return; const ok = await sincronizar(); if (!ok && !perfil()) erroBaixar = 'Não consegui baixar os dados da sua conta. ' + (navigator.onLine ? estado.erro || 'Confira se o arquivo 1-supabase.sql foi executado no Supabase.' : 'Conecte à internet na primeira vez.'); }
+async function primeiraVez() { erroBaixar = ''; if (!usuario() || perfil() || await meta('ultima')) return; const ok = await sincronizar(); if (!ok && !perfil()) erroBaixar = 'Não consegui baixar os dados da sua conta. ' + (navigator.onLine ? estado.erro || 'Confira se o Firestore foi criado e se as regras foram publicadas no Firebase.' : 'Conecte à internet na primeira vez.'); }
 async function abrirDados(u) { limparSessao(); limparCardio(); await abrir(u); await retomar(); await retomarCardio(); aplicarTema(ajustes().tema); }
 let trocando = Promise.resolve();
-function entrou(sessao) {     // chamado pelo login; nunca espera o Supabase de dentro do aviso dele
-  trocando = trocando.then(async () => { const u = sessao.user.id; if (usuario() === u) { estado.precisaEntrar = false; agendar(200); return; } localStorage.setItem('carga-uid', u); localStorage.setItem('carga-email', sessao.user.email || ''); localStorage.removeItem('carga-local'); $('#tela').innerHTML = '<div class="vazio"><b>Baixando seus dados…</b></div>'; await abrirDados(u); await primeiraVez(); if (rota() === 'entrar') history.replaceState(null, '', '#/hoje'); desenhar(true); agendar(100); renovarInscricao(); if (!recuperando) await oferecerImportar(); }).catch(e => { console.error(e); aviso(e.message, 'erro'); });
+function entrou(conta) {     // chamado pelo login
+  trocando = trocando.then(async () => { const u = conta.uid; if (usuario() === u) { estado.precisaEntrar = false; agendar(200); return; } localStorage.setItem('carga-uid', u); localStorage.setItem('carga-email', conta.email || ''); localStorage.removeItem('carga-local'); $('#tela').innerHTML = '<div class="vazio"><b>Baixando seus dados…</b></div>'; await abrirDados(u); await primeiraVez(); if (rota() === 'entrar') history.replaceState(null, '', '#/hoje'); desenhar(true); agendar(100); await oferecerImportar(); }).catch(e => { console.error(e); aviso(e.message, 'erro'); });
 }
 async function iniciar() {
-  aplicarTema(localStorage.getItem('carga-tema') || 'auto'); const hs = location.hash; let volta = false, erroLink = '';
-  if (/access_token=|error=|error_code=/.test(hs)) { volta = true; if (/type=recovery/.test(hs)) recuperando = true; if (/error/.test(hs)) erroLink = 'O link do e-mail venceu ou já foi usado. Peça outro.'; }
-  if (sb) sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') { recuperando = true; if (pronto) setTimeout(() => desenhar(true)); } if (ev === 'USER_UPDATED') recuperando = false; if (s && ['SIGNED_IN', 'INITIAL_SESSION', 'PASSWORD_RECOVERY'].includes(ev)) setTimeout(() => iniciado.then(() => entrou(s))); if (ev === 'SIGNED_OUT' && usuario()) { estado.precisaEntrar = true; marcaSinc(); } });
-  if (volta) { await sb?.auth.getSession(); history.replaceState(null, '', location.pathname + location.search + '#/hoje'); }
+  aplicarTema(localStorage.getItem('carga-tema') || 'auto');
+  if (auth) F.onAuthStateChanged(auth, c => { if (c) setTimeout(() => iniciado.then(() => entrou(c))); else if (usuario()) { estado.precisaEntrar = true; marcaSinc(); } });
   await Promise.all([carregarCatalogo(), carregarTaco()]); await abrirDados(temServidor ? localStorage.getItem('carga-uid') : null); pronto = true; await Promise.race([primeiraVez(), new Promise(r => setTimeout(r, 12000))]);
-  if (!location.hash) history.replaceState(null, '', S ? '#/sessao' : C ? '#/cardio-ativo' : '#/hoje'); desenhar(true); if (erroLink) aviso(erroLink, 'erro'); agendar(800); renovarInscricao(); setTimeout(() => { if (perfil() && !ocupado()) verificarConquistas(); }, 2500);
+  if (!location.hash) history.replaceState(null, '', S ? '#/sessao' : C ? '#/cardio-ativo' : '#/hoje'); desenhar(true); agendar(800); setTimeout(() => { if (perfil() && !ocupado()) verificarConquistas(); }, 2500);
 }
 addEventListener('hashchange', () => { if (pronto && perfil() && rota() === 'hoje') verificarConquistas(); });
 let diaAberto = new Date().toDateString(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && diaAberto !== new Date().toDateString()) { diaAberto = new Date().toDateString(); if (pronto && !ocupado()) pintar(); } });

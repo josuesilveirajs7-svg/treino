@@ -1,0 +1,65 @@
+rules_version = '2';
+// IRON RATS: regras de segurança do banco.
+// No Firebase: Firestore Database > Regras. Apague o que estiver lá, cole TUDO isto e toque em Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eu(uid) { return request.auth != null && request.auth.uid == uid; }
+    // conta em exclusão ou excluída não grava mais nada, nem de outro celular ainda aberto
+    function ativa(uid) { return eu(uid) && !exists(/databases/$(database)/documents/excluidas/$(uid)); }
+
+    match /excluidas/{uid} {
+      allow create: if eu(uid) && request.resource.data.keys().size() == 0;
+    }
+
+    // Registros de cada pessoa: só a dona lê e grava. Vence a edição mais recente.
+    match /usuarios/{uid}/registros/{registro} {
+      function valido() {
+        let n = request.resource.data;
+        return n.keys().hasOnly(['c', 'i', 'd', 'em', 'ex', 's']) && n.keys().hasAll(['c', 'i', 'd', 'em', 'ex', 's'])
+          && n.c is string && n.c.size() < 40 && n.i is string && n.i.size() <= 80
+          && n.d is string && n.d.size() < 900000 && n.em is int && n.ex is bool && n.s == request.time;
+      }
+      allow read, delete: if eu(uid);
+      allow create: if ativa(uid) && valido();
+      allow update: if ativa(uid) && valido() && request.resource.data.em >= resource.data.em;
+    }
+
+    // Fotos do corpo: só a dona.
+    match /usuarios/{uid}/fotos/{foto} {
+      allow read, delete: if eu(uid);
+      allow create, update: if ativa(uid) && request.resource.data.keys().hasOnly(['b', 's'])
+        && request.resource.data.b is bytes && request.resource.data.b.size() < 1000000;
+    }
+
+    // Competição: cada pessoa grava só a própria linha; só lê quem participa.
+    match /competicao/{uid} {
+      function participa() {
+        return request.auth != null
+          && get(/databases/$(database)/documents/competicao/$(request.auth.uid)).data.ativo == true;
+      }
+      function linhaValida() {
+        let n = request.resource.data;
+        return n.keys().hasOnly(['ativo', 'apelido', 'chave', 'cor', 'entrou', 'saiu', 'metas', 'dias'])
+          && n.ativo is bool && n.cor is int && n.cor >= 0 && n.cor <= 4
+          && n.entrou is string && n.entrou.size() == 10
+          && n.metas is list && n.metas.size() <= 20 && n.dias is list && n.dias.size() <= 90
+          && (n.ativo
+            ? n.apelido is string && n.apelido.size() >= 2 && n.apelido.size() <= 20
+              && n.chave is string && getAfter(/databases/$(database)/documents/apelidos/$(n.chave)).data.u == uid
+            : n.apelido == '' && n.chave == '' && n.dias.size() == 0);
+      }
+      allow get: if eu(uid);
+      allow read: if participa() && resource.data.ativo == true;
+      allow create, update: if ativa(uid) && linhaValida();
+      allow delete: if eu(uid);
+    }
+
+    // Um apelido por pessoa, sem repetir.
+    match /apelidos/{apelido} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u == request.auth.uid && apelido.size() <= 200;
+      allow delete: if request.auth != null && resource.data.u == request.auth.uid;
+    }
+  }
+}

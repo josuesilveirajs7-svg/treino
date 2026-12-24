@@ -1,9 +1,12 @@
-// Troque os dois textos pelos dados do SEU projeto Supabase.
-// Onde achar: no painel do projeto, botão "Connect" ou Settings → API Keys.
-// Use a chave PUBLICÁVEL (sb_publishable_...). Ela pode ficar pública.
-// NUNCA coloque aqui a chave secreta (sb_secret_... ou service_role).
+// Troque pelos dados do SEU projeto Firebase.
+// Onde achar: console.firebase.google.com > Configurações do projeto > Geral > Seus apps > SDK (Config).
+// Estes dados podem ficar públicos: quem protege tudo são as regras (firestore.rules).
+// NUNCA coloque aqui uma "chave privada" ou arquivo de conta de serviço.
 window.CARGA_CONFIG = {
-  supabaseUrl: '',        // exemplo: 'https://abcdefgh.supabase.co'
-  supabaseKey: '',        // exemplo: 'sb_publishable_...'
-  fotoComIA: false        // mude para true só depois de publicar a função estimar-refeicao
+  firebase: {
+    apiKey: '',
+    authDomain: '',
+    projectId: '',
+    appId: ''
+  }
 };

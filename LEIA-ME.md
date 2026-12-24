@@ -1,20 +1,20 @@
 # Iron Rats: treino e dieta
 
-App que instala no celular, funciona sem internet e guarda os dados no seu próprio Supabase.
+App que instala no celular, funciona sem internet e guarda os dados no seu próprio Firebase (Google), no plano gratuito.
 Desenvolvido por Josué Silveira.
 
-Dá para fazer tudo pelo celular. Os passos 1 e 2 já deixam o app completo com login. Os passos 4 e 5 são opcionais.
+Dá para fazer tudo pelo celular.
 
-## 1. Criar o banco (Supabase)
+## 1. Criar o servidor (Firebase)
 
-1. Entre em supabase.com e crie um projeto. Guarde a senha do banco.
-2. Abra **SQL Editor**, cole todo o conteúdo de `1-supabase.sql` e toque em **Run**. Deve terminar sem erro.
-3. Toque em **Connect** (ou **Settings → API Keys**) e copie:
-   - a URL do projeto (`https://....supabase.co`);
-   - a chave **publishable** (`sb_publishable_...`).
-4. Abra `config.js` e cole os dois valores entre as aspas.
+1. Entre em console.firebase.google.com com a sua conta Google e toque em **Criar um projeto**. O nome pode ser `iron-rats`. O Google Analytics pode ficar desligado.
+2. Abra **Authentication → Vamos começar**, escolha **E-mail/senha**, ative a primeira chave e salve.
+3. Abra **Firestore Database → Criar banco de dados**. Escolha a região `southamerica-east1 (São Paulo)`, que não pode ser trocada depois, e o **modo de produção**.
+4. Ainda no Firestore, abra a aba **Regras**, apague o que estiver lá, cole todo o conteúdo de `firestore.rules` e toque em **Publicar**. São elas que impedem uma pessoa de ver os dados da outra.
+5. Toque na engrenagem → **Configurações do projeto → Geral → Seus apps** e no ícone `</>` (Web). Registre o app sem marcar o Hosting.
+6. Copie `apiKey`, `authDomain`, `projectId` e `appId` para o `config.js`.
 
-Nunca coloque a chave secreta (`sb_secret_...` ou `service_role`) no `config.js`. O repositório é público.
+Esses quatro valores podem ficar públicos. Nunca coloque no repositório uma chave privada ou um arquivo de conta de serviço.
 
 ## 2. Publicar (GitHub Pages)
 
@@ -24,16 +24,7 @@ Nunca coloque a chave secreta (`sb_secret_...` ou `service_role`) no `config.js`
 4. Vá em **Settings → Pages**. Em **Branch**, escolha `main` e `/ (root)` e salve.
 5. Em alguns minutos o endereço aparece no topo da página: `https://SEU-USUARIO.github.io/treino/`.
 
-## 3. Ligar o login ao endereço
-
-No Supabase, em **Authentication → URL Configuration**:
-
-- **Site URL**: o endereço do app, com a barra no final;
-- **Redirect URLs**: o mesmo endereço.
-
-Sem isso, os links de confirmação e de "esqueci a senha" abrem a página errada.
-
-O envio de e-mail padrão do Supabase tem limite baixo por hora. Para poucos amigos, você pode desligar **Confirm email** em **Authentication → Sign In / Providers → Email**. Para a competição, deixe **Allow new users to sign up** ligado enquanto as pessoas se cadastram. Quando todos tiverem entrado, você pode desligar para ninguém de fora criar conta.
+## 3. Usar
 
 ### Instalar no celular
 
@@ -47,28 +38,15 @@ Quem tem conta abre **Competição** na tela Hoje, escolhe um apelido e entra no
 - A participação é opcional. Quem não entra não aparece e não vê o ranking.
 - O ranking confia no que cada pessoa registra. O app não tem como conferir se ela foi mesmo à academia.
 - Todas as contas do seu app ficam no mesmo ranking.
-- Para tirar alguém, abra **Table Editor → competicao** no Supabase e apague a linha da pessoa.
+- Para tirar alguém, abra **Firestore Database → competicao** no Firebase e apague o documento com o apelido dela.
 
-## 4. Notificações (opcional)
+### Lembretes
 
-1. No Supabase, abra **Edge Functions → Deploy a new function → Via Editor**.
-2. Dê o nome exato `lembretes`, apague o exemplo, cole todo o `funcao-lembretes.ts` e toque em **Deploy function**.
-3. Nos detalhes da função, desligue **Verify JWT** e salve. A própria função confere o login.
-4. No **SQL Editor**, rode o `2-lembretes.sql`.
-5. No app, abra **Mais → Lembretes → Ligar notificações** e toque em **Enviar teste**.
+Em **Mais → Lembretes**, crie os horários e toque em **Pôr no calendário do celular**. Os alarmes tocam pelo calendário, mesmo com o app fechado.
 
-As chaves de notificação são criadas sozinhas no servidor. No iPhone é preciso iOS 16.4 ou mais novo e o app instalado na Tela de Início.
+### Limites do plano gratuito
 
-Sem conta ou sem esta etapa, use **Pôr no calendário do celular**, que cria alarmes na agenda.
-
-## 5. Estimar refeição por foto (opcional, tem custo)
-
-1. Crie uma chave em platform.claude.com e defina um limite de gasto mensal.
-2. No Supabase, em **Edge Functions → Secrets**, crie `ANTHROPIC_API_KEY` com a chave.
-3. Publique outra função com o nome exato `estimar-refeicao`, com o conteúdo de `funcao-estimar-refeicao.ts`, e desligue **Verify JWT**.
-4. No `config.js`, mude `fotoComIA` para `true` e envie o arquivo de novo ao GitHub.
-
-O limite é de 15 fotos por dia por pessoa. Para mudar, crie o segredo `LIMITE_FOTOS_DIA`. O modelo pode ser trocado com o segredo `MODELO_IA`. A foto do prato é enviada à Anthropic, que pode guardá-la por até 30 dias.
+Por dia: 50 mil leituras e 20 mil gravações. No total: 1 GB de dados, com as fotos do corpo incluídas. Se um limite diário acabar, os registros continuam salvos no celular e sobem depois. Sem cartão cadastrado, não há cobrança.
 
 ## Atualizar o app
 
@@ -80,18 +58,17 @@ O limite é de 15 fotos por dia por pessoa. Para mudar, crie o segredo `LIMITE_F
 
 | O que aparece | O que fazer |
 |---|---|
-| "Não consegui baixar os dados da sua conta" | Confira se o `1-supabase.sql` rodou até o fim. |
-| O link do e-mail abre uma página errada | Refaça o passo 3. |
-| "A função lembretes não respondeu" | Confira o nome da função e se **Verify JWT** está desligado. |
-| O teste chega, mas o lembrete não | Rode o `2-lembretes.sql` de novo. |
-| "O servidor ainda não tem a competição" | Rode o `1-supabase.sql` de novo. Nada é apagado. |
+| "Não consegui baixar os dados da sua conta" | Confira se o Firestore foi criado e se as regras foram publicadas (passo 1). |
+| "O servidor recusou o acesso" | Cole de novo o `firestore.rules` em **Firestore → Regras** e publique. |
+| "O login ainda não foi ativado no Firebase" | Ative **E-mail/senha** em **Authentication**. |
+| O e-mail de nova senha não chega | Olhe o spam. |
 | A câmera não abre | Permita a câmera nos ajustes do navegador, ou use a foto ou o número. |
-| Projeto pausado | O plano gratuito do Supabase pausa projetos sem uso. Reative no painel. Seus registros continuam no celular. |
 
 ## O que o app não faz
 
 - Não lê o Apple Saúde nem o contador de passos. Os passos são digitados.
 - Não conecta relógio ou cinta por Bluetooth no iPhone.
+- Não envia notificação com o app fechado. Os lembretes usam o calendário.
 - Não sincroniza com o app fechado. A sincronização acontece ao abrir e durante o uso.
 - O GPS do cardio só mede com a tela ligada.
 - No iPhone não há vibração. O som do fim do descanso só toca com o app aberto.
@@ -100,7 +77,7 @@ O limite é de 15 fotos por dia por pessoa. Para mudar, crie o segredo `LIMITE_F
 
 ## Privacidade
 
-- Cada pessoa só acessa os próprios registros (Row Level Security em todas as tabelas). A exceção é a competição: quem participa vê o apelido, a cor, os dias treinados e as faltas dos outros participantes. As fotos do corpo ficam em uma pasta privada.
-- **Mais → Ajustes → Excluir conta** apaga a conta, os registros e as fotos do servidor e do aparelho.
-- Quem administra o projeto Supabase consegue ver os dados pelo painel. Se outras pessoas usarem o seu app, avise.
+- Cada pessoa só acessa os próprios registros (regras do `firestore.rules`). A exceção é a competição: quem participa vê o apelido, a cor, os dias treinados e as faltas dos outros participantes. As fotos do corpo também são só da dona da conta.
+- **Mais → Ajustes → Excluir conta** apaga a conta, os registros e as fotos do servidor e do aparelho. Fica só uma marca com o código interno da conta, sem nome nem e-mail, para impedir que outro celular reenvie os dados.
+- Quem administra o projeto Firebase consegue ver os dados pelo painel. Se outras pessoas usarem o seu app, avise.
 - Ao ler um código de barras, só o número vai para o Open Food Facts. As fotos dos exercícios vêm do GitHub.

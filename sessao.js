@@ -30,7 +30,7 @@ export function bip(vezes = 1, f = 880) {
   if (!a.som || !audio) return;
   for (let i = 0; i < vezes; i++) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .28; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .22); }
 }
-async function notificar(txt) { if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted') return; const r = await navigator.serviceWorker?.getRegistration(); r?.showNotification('Iron Rats', { body: txt, tag: 'descanso', icon: './icone-192.png', badge: './icone-192.png' }); }
+async function notificar(txt) { if (document.visibilityState === 'visible' || !('Notification' in window) || Notification.permission !== 'granted' || !ajustes().avisoDesc) return; const r = await navigator.serviceWorker?.getRegistration(); r?.showNotification('Iron Rats', { body: txt, tag: 'descanso', icon: './icone-192.png', badge: './icone-192.png' }); }
 
 // ---------- início ----------
 function montarItem(e, semana) {

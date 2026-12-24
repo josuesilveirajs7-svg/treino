@@ -9,6 +9,7 @@ import { treinosNaSemana } from './registros.js';
 import { S } from './sessao.js';
 import { sequencia, folhaPeso } from './evolucao.js';
 import { totalDia, aguaDia, somarAgua } from './dieta.js';
+import { cartaoRanking } from './ranking.js';
 import { pintar, ir } from './rotas.js';
 
 export const MACROS = [['p', 'Proteína', 'var(--a25)'], ['c', 'Carboidrato', 'var(--a20)'], ['g', 'Gordura', 'var(--a15)'], ['fibra', 'Fibra', 'var(--a10)']];
@@ -20,7 +21,7 @@ export function telaHoje() {
     : t ? ['Descanso', px ? `Próximo: ${px.rotina.nome}, ${DIAS[diaSemana(px.data)].toLowerCase()}.` : 'Sem treino marcado.', px ? h`<button class="bt claro largo" type="button" data-a="iniciar" data-id="${px.rotina.id}">Adiantar treino</button>` : h`<a class="bt claro largo" href="#/calendario">Abrir calendário</a>`]
     : ['Monte seu treino', 'O app cria as rotinas pelo seu objetivo, tempo e equipamento.', h`<button class="bt largo" type="button" data-a="abrirGerador">Gerar meu treino</button>`];
   return { titulo: 'Hoje', aba: 'hoje', acao: h`<button class="so-ic" type="button" data-a="irMais" aria-label="Mais: perfil, ajustes e conta">${ic('perfil')}</button>`, html: h`
-    <section class="heroi">${barra(n, ms)}<p>${n} de ${ms} treinos na semana${sq > 1 ? `, ${sq} semanas seguidas` : ''}</p><div><h2>${tit}</h2><p>${sub}</p></div>${bt}</section>
+    <section class="heroi">${barra(n, ms)}<p>${n} de ${ms} treinos na semana${sq > 1 ? `, ${sq} semanas seguidas` : ''}</p><div><h2>${tit}</h2><p>${sub}</p></div>${bt}</section>${cartaoRanking()}
     <section class="cartao"><div class="cab"><h2>Calorias</h2><button class="bt mini-bt" type="button" data-a="addComida">${ic('mais', 18)} Comida</button></div><a href="#/dieta" style="text-decoration:none;display:grid;gap:12px"><div class="restam"><b>${fmt(Math.abs(r), 0)}</b><span class="fraco">${r >= 0 ? 'kcal restantes' : 'kcal acima da meta'} de ${fmt(m.kcal, 0)}</span></div>${linhasMacro(tot, m)}</a></section>
     <div class="lado"><section class="cartao"><a href="#/agua"><small>Água</small><b class="n">${fmt(ag / 1000, 2)} L</b><small>de ${fmt(m.agua / 1000, 1)} L</small></a>${medidor(ag, m.agua, 'var(--dado)', 'Água')}<button class="bt claro mini-bt" type="button" data-a="maisAgua" data-ml="${ajustes().copo}">+${ajustes().copo} ml</button></section>
       <section class="cartao"><a href="#/corpo"><small>Peso</small><b class="n">${up ? fmt(up.kg) : '–'} kg</b><small>${up ? `${relativa(up.data)}, tendência ${fmt(up.t)}` : 'Nenhuma pesagem'}</small></a><button class="bt claro mini-bt" type="button" data-a="regPeso">Pesar</button></section></div>

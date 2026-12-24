@@ -19,9 +19,9 @@
 <link rel="stylesheet" href="./estilo.css">
 <script>try { var t = localStorage.getItem('carga-tema') || 'auto'; document.documentElement.dataset.tema = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : t; } catch (e) {}</script>
 </head>
-<body class="fora">
+<body class="fora noite">
 <header id="topo"></header>
-<main id="tela"><div class="vazio"><b>Abrindo…</b></div></main>
+<main id="tela"><div class="abrindo"><img src="./icone-192.png" width="120" height="120" alt="Iron Rats"></div></main>
 <a id="retoma" href="#/sessao" hidden><span id="retoma-t"></span>Voltar ao treino</a>
 <div id="descanso" role="timer" hidden><button type="button" data-a="descansoMais" data-d="-15" aria-label="Tirar 15 segundos">−15</button><span id="desc-t"></span><button type="button" data-a="descansoMais" data-d="15" aria-label="Somar 15 segundos">+15</button><button type="button" data-a="descansoFim">Pular</button><i id="desc-b"></i></div>
 <nav id="nav" aria-label="Principal"></nav>

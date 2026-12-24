@@ -5,7 +5,7 @@ import { perfil, ajustes, carregarCatalogo } from './comum.js';
 import { definirDesenho, rota, ir, pintar } from './rotas.js';
 import { carregarTaco } from './alimentos.js';
 import { telaHoje } from './inicio.js';
-import { telaEntrar, telaInicio0, telaMais, telaPerfil, telaMetas, telaAjustes, telaSobre, aplicarTema, textoSinc, definirModo, oferecerImportar } from './conta.js';
+import { telaEntrar, telaInicio0, telaMais, telaPerfil, telaMetas, telaAjustes, telaSobre, aplicarTema, corBarra, textoSinc, definirModo, oferecerImportar } from './conta.js';
 import { telaTreino, telaRotinas, telaRotina, telaModelos, telaCalendario } from './planos.js';
 import { telaExercicios, telaExercicio } from './exercicios.js';
 import { telaSessao, telaFerramentas, retomar, S, limparSessao } from './sessao.js';
@@ -15,20 +15,22 @@ import { telaRelatorios } from './relatorios.js';
 import { telaDieta, telaReceitas, telaReceita, telaAgua, telaNutrientes } from './dieta.js';
 import { telaCardapio, telaCompras } from './cardapio.js';
 import { telaHabitos, telaConquistas, verificarConquistas } from './habitos.js';
+import { telaCapa, passouEntrada } from './entrada.js';
+import { telaCompeticao } from './ranking.js';
 import { telaLembretes, renovarInscricao } from './lembretes.js';
 
-const TELAS = { hoje: telaHoje, treino: telaTreino, rotinas: telaRotinas, rotina: telaRotina, modelos: telaModelos, calendario: telaCalendario, exercicios: telaExercicios, exercicio: telaExercicio, sessao: telaSessao, ferramentas: telaFerramentas, cardio: telaCardio, 'cardio-ativo': telaCardioAtivo, historico: p => p ? telaSessaoFeita(p) : telaHistorico(), evolucao: telaEvolucao, musculos: telaMusculos, corpo: telaCorpo, recordes: telaRecordes, relatorios: telaRelatorios, dieta: telaDieta, cardapio: telaCardapio, receitas: telaReceitas, receita: telaReceita, compras: telaCompras, agua: telaAgua, nutrientes: telaNutrientes, habitos: telaHabitos, conquistas: telaConquistas, lembretes: telaLembretes, mais: telaMais, perfil: telaPerfil, metas: telaMetas, ajustes: telaAjustes, sobre: telaSobre, entrar: telaEntrar };
+const TELAS = { hoje: telaHoje, treino: telaTreino, rotinas: telaRotinas, rotina: telaRotina, modelos: telaModelos, calendario: telaCalendario, exercicios: telaExercicios, exercicio: telaExercicio, sessao: telaSessao, ferramentas: telaFerramentas, cardio: telaCardio, 'cardio-ativo': telaCardioAtivo, historico: p => p ? telaSessaoFeita(p) : telaHistorico(), evolucao: telaEvolucao, musculos: telaMusculos, corpo: telaCorpo, recordes: telaRecordes, relatorios: telaRelatorios, dieta: telaDieta, cardapio: telaCardapio, receitas: telaReceitas, receita: telaReceita, compras: telaCompras, agua: telaAgua, nutrientes: telaNutrientes, habitos: telaHabitos, conquistas: telaConquistas, lembretes: telaLembretes, competicao: telaCompeticao, mais: telaMais, perfil: telaPerfil, metas: telaMetas, ajustes: telaAjustes, sobre: telaSobre, entrar: telaEntrar };
 let pronto = false, atual = null, erroBaixar = '', recuperando = false;
 const semConta = () => !temServidor || localStorage.getItem('carga-local') === '1';
 const nav = aba => h`<div>${[['hoje', 'hoje', 'Hoje'], ['treino', 'treino', 'Treino'], 0, ['dieta', 'dieta', 'Dieta'], ['evolucao', 'evol', 'Evolução']].map(x => x ? h`<a href="#/${x[0]}" class="${aba === x[0] ? 'on' : ''}">${ic(x[1])}${x[2]}</a>` : h`<button type="button" data-a="rapido" aria-label="Registrar">${ic('mais', 28)}</button>`)}</div>`;
 function escolherTela() {
-  const [r, ...p] = rota().split('/'); if (recuperando) { definirModo('nova'); return telaEntrar(); } if (!usuario() && (!semConta() || r === 'entrar')) return telaEntrar();
+  const [r, ...p] = rota().split('/'); if (recuperando) { definirModo('nova'); return telaEntrar(); } const pedir = !usuario() && (!semConta() || (temServidor && r === 'entrar')); if (!usuario() && !passouEntrada() && (pedir || !perfil())) return telaCapa(); if (pedir) return telaEntrar();
   if (!perfil()) return erroBaixar ? { fora: true, html: h`<div class="capa"><h1>Quase lá</h1><section class="cartao"><p>${erroBaixar}</p><button class="bt largo" type="button" data-a="tentarBaixar">Tentar de novo</button><button class="bt claro largo" type="button" data-a="comecarDoZero">Minha conta é nova, começar</button></section></div>` } : telaInicio0();
   return (TELAS[r] || telaHoje)(p.join('/') ? decodeURIComponent(p.join('/')) : undefined);
 }
 function desenhar(nova) {
   if (!pronto) return; const y = scrollY; let t; try { t = escolherTela(); } catch (e) { console.error(e); t = { titulo: 'Algo deu errado', volta: 'hoje', html: h`<div class="vazio"><b>Esta tela não abriu</b><p>${e.message}</p><a class="bt" href="#/hoje">Voltar ao início</a></div>` }; }
-  if (nova && atual?.sair) atual.sair(); atual = t; document.body.className = `${t.fora ? 'fora' : ''} ${t.cheia ? 'cheia' : ''}`; document.title = t.titulo ? `${t.titulo} · Iron Rats` : 'Iron Rats';
+  if (nova && atual?.sair) atual.sair(); atual = t; document.body.className = `${t.fora ? 'fora' : ''} ${t.cheia ? 'cheia' : ''} ${t.noite ? 'noite' : ''}`; corBarra(t.noite); document.title = t.titulo ? `${t.titulo} · Iron Rats` : 'Iron Rats';
   $('#topo').innerHTML = h`${t.volta ? h`<button class="so-ic" type="button" data-a="voltar" data-r="${t.volta}" aria-label="Voltar">${ic('volta')}</button>` : ''}<h1>${t.titulo || ''}</h1><span id="sinc"></span>${t.acao || ''}`.s; $('#tela').innerHTML = t.html.s; $('#nav').innerHTML = nav(t.aba).s; marcaSinc(); t.montar?.($('#tela')); $$('.abas').forEach(a => { const o = $('.on', a); if (o) a.scrollLeft = o.offsetLeft - (a.clientWidth - o.offsetWidth) / 2; }); if (nova) { scrollTo(0, 0); } else scrollTo(0, y);
 }
 function marcaSinc() { const e = $('#sinc'), m = $('#sinc-mais'); if (m) m.textContent = textoSinc(); if (!e) return; const ruim = usuario() && (estado.precisaEntrar || estado.erro || estado.recusados.length || (!navigator.onLine)); e.innerHTML = ruim ? h`<a class="so-ic" href="#/mais" aria-label="${textoSinc()}">${ic('nuvem', 22)}</a>`.s : ''; e.className = estado.precisaEntrar || estado.recusados.length ? 'sinc alerta' : 'sinc'; }

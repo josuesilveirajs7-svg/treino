@@ -33,12 +33,21 @@ No Supabase, em **Authentication → URL Configuration**:
 
 Sem isso, os links de confirmação e de "esqueci a senha" abrem a página errada.
 
-O envio de e-mail padrão do Supabase tem limite baixo por hora. Para uso pessoal, você pode desligar **Confirm email** em **Authentication → Sign In / Providers → Email**. Depois de criar a sua conta, desligue também **Allow new users to sign up** para ninguém mais se cadastrar.
+O envio de e-mail padrão do Supabase tem limite baixo por hora. Para poucos amigos, você pode desligar **Confirm email** em **Authentication → Sign In / Providers → Email**. Para a competição, deixe **Allow new users to sign up** ligado enquanto as pessoas se cadastram. Quando todos tiverem entrado, você pode desligar para ninguém de fora criar conta.
 
 ### Instalar no celular
 
 - **Android (Chrome)**: menu ⋮ → **Instalar app**.
 - **iPhone (Safari)**: Compartilhar → **Adicionar à Tela de Início**. Entre na conta de novo dentro do app instalado, porque ele não divide os dados com o Safari.
+
+### Competição
+
+Quem tem conta abre **Competição** na tela Hoje, escolhe um apelido e entra no ranking. O placar mostra quem falta menos e quem treina mais, na semana, em 4 ou em 12 semanas.
+
+- A participação é opcional. Quem não entra não aparece e não vê o ranking.
+- O ranking confia no que cada pessoa registra. O app não tem como conferir se ela foi mesmo à academia.
+- Todas as contas do seu app ficam no mesmo ranking.
+- Para tirar alguém, abra **Table Editor → competicao** no Supabase e apague a linha da pessoa.
 
 ## 4. Notificações (opcional)
 
@@ -75,6 +84,7 @@ O limite é de 15 fotos por dia por pessoa. Para mudar, crie o segredo `LIMITE_F
 | O link do e-mail abre uma página errada | Refaça o passo 3. |
 | "A função lembretes não respondeu" | Confira o nome da função e se **Verify JWT** está desligado. |
 | O teste chega, mas o lembrete não | Rode o `2-lembretes.sql` de novo. |
+| "O servidor ainda não tem a competição" | Rode o `1-supabase.sql` de novo. Nada é apagado. |
 | A câmera não abre | Permita a câmera nos ajustes do navegador, ou use a foto ou o número. |
 | Projeto pausado | O plano gratuito do Supabase pausa projetos sem uso. Reative no painel. Seus registros continuam no celular. |
 
@@ -90,7 +100,7 @@ O limite é de 15 fotos por dia por pessoa. Para mudar, crie o segredo `LIMITE_F
 
 ## Privacidade
 
-- Cada pessoa só acessa os próprios registros (Row Level Security em todas as tabelas). As fotos do corpo ficam em uma pasta privada.
+- Cada pessoa só acessa os próprios registros (Row Level Security em todas as tabelas). A exceção é a competição: quem participa vê o apelido, a cor, os dias treinados e as faltas dos outros participantes. As fotos do corpo ficam em uma pasta privada.
 - **Mais → Ajustes → Excluir conta** apaga a conta, os registros e as fotos do servidor e do aparelho.
 - Quem administra o projeto Supabase consegue ver os dados pelo painel. Se outras pessoas usarem o seu app, avise.
 - Ao ler um código de barras, só o número vai para o Open Food Facts. As fotos dos exercícios vêm do GitHub.

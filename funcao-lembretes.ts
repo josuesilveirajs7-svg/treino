@@ -1,4 +1,4 @@
-// GYM RATS · Edge Function "lembretes": manda as notificações push.
+// IRON RATS · Edge Function "lembretes": manda as notificações push.
 // Cole este arquivo inteiro na função "lembretes" do Supabase e DESLIGUE "Verify JWT"
 // (a função confere o login e o segredo por conta própria).
 // As chaves de notificação são geradas aqui, uma única vez, e ficam só no servidor.

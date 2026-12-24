@@ -1,4 +1,4 @@
-# Gym Rats: treino e dieta
+# Iron Rats: treino e dieta
 
 App que instala no celular, funciona sem internet e guarda os dados no seu próprio Supabase.
 Desenvolvido por Josué Silveira.

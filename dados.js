@@ -271,12 +271,12 @@ export async function excluirConta() {
   await apagarBancoLocal();
 }
 export function copiaCompleta() {
-  const s = { app: 'Gym Rats', versao: 1, exportado_em: new Date().toISOString(), dados: {} };
+  const s = { app: 'Iron Rats', versao: 1, exportado_em: new Date().toISOString(), dados: {} };
   for (const c of COLECOES) s.dados[c] = todos(c);
   return s;
 }
 export async function restaurarCopia(o) {
-  if (o?.app !== 'Gym Rats' || !o.dados) throw new Error('Este arquivo não é uma cópia do Gym Rats.');
+  if (!['Iron Rats', 'Gym Rats'].includes(o?.app) || !o.dados) throw new Error('Este arquivo não é uma cópia do Iron Rats.');
   const itens = [];
   for (const c of COLECOES) for (const d of o.dados[c] || []) if (d && typeof d.id === 'string') itens.push({ col: c, id: d.id, dados: d });
   await gravar(itens); return itens.length;

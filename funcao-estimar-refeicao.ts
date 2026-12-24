@@ -1,4 +1,4 @@
-// GYM RATS · Edge Function "estimar-refeicao": estima a comida de uma foto com IA (opcional, tem custo).
+// IRON RATS · Edge Function "estimar-refeicao": estima a comida de uma foto com IA (opcional, tem custo).
 // Cole este arquivo inteiro na função "estimar-refeicao" do Supabase e DESLIGUE "Verify JWT"
 // (a função confere o login por conta própria).
 // Segredo obrigatório: ANTHROPIC_API_KEY. Opcionais: MODELO_IA e LIMITE_FOTOS_DIA (padrão 15).

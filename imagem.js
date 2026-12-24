@@ -12,6 +12,6 @@ export async function desenharTreino(s) {
   T(s.nome, 80, 380, F(800, 72)); T(dataLonga(s.data), 80, 432, F(500, 34), '#9aa4ad'); const v = volumeSessao(s), N = [[duracao(s.duracao), 'duração'], [String(seriesSessao(s)), 'séries'], v ? [fmt(v, 0) + ' kg', 'volume'] : null].filter(Boolean); N.forEach(([a, b], i) => { const x = 80 + i * 310; T(a, x, 540, F(700, 60), '#f3f5f6', 290); T(b, x, 582, F(500, 30), '#9aa4ad', 290); });
   let y = 670; const pr = recordesDaSessao(s), ex = s.ex.slice(0, pr.length ? 5 : 7); for (const e of ex) { T(exercicio(e.id)?.n || e.nome, 80, y, F(700, 38)); T(resumoSeries(e.series), 80, y + 44, F(500, 30), '#9aa4ad'); y += 98; } if (s.ex.length > ex.length) { T(`e mais ${plural(s.ex.length - ex.length, 'exercício', 'exercícios')}`, 80, y, F(500, 30), '#9aa4ad'); y += 50; }
   if (pr.length) { g.fillStyle = '#e0a100'; g.beginPath(); g.roundRect(80, 1150, 920, 88, 14); g.fill(); T(pr.length === 1 ? `Recorde: ${pr[0].nome}, ${pr[0].v}` : `${pr.length} recordes neste treino`, 112, 1207, F(700, 38), '#14171a', 860); }
-  T('Gym Rats', 80, 1300, F(800, 38)); T(`${n} de ${metaSemanal()} na semana`, 1000, 1300, F(500, 32), '#9aa4ad', 500, 'right'); return new Promise(ok => c.toBlob(ok, 'image/png'));
+  T('Iron Rats', 80, 1300, F(800, 38)); T(`${n} de ${metaSemanal()} na semana`, 1000, 1300, F(500, 32), '#9aa4ad', 500, 'right'); return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 export const compartilharTreino = async s => entregar(await desenharTreino(s), `treino-${s.data}.png`, s.nome);

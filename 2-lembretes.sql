@@ -1,5 +1,5 @@
 -- =====================================================================
--- GYM RATS · lembretes por notificação (opcional)
+-- IRON RATS · lembretes por notificação (opcional)
 -- Rode DEPOIS do 1-supabase.sql e de publicar a função "lembretes".
 -- Cole tudo no SQL Editor e toque em RUN. Pode rodar de novo.
 -- Não é preciso editar nada: as chaves são criadas sozinhas no servidor.

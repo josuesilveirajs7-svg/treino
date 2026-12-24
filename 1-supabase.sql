@@ -1,5 +1,5 @@
 -- =====================================================================
--- GYM RATS · banco de dados (Supabase / PostgreSQL)
+-- IRON RATS · banco de dados (Supabase / PostgreSQL)
 -- Cole TUDO no SQL Editor do Supabase e toque em RUN. Pode rodar de novo
 -- quando quiser: nada é apagado.
 -- =====================================================================

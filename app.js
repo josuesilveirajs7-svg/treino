@@ -28,7 +28,7 @@ function escolherTela() {
 }
 function desenhar(nova) {
   if (!pronto) return; const y = scrollY; let t; try { t = escolherTela(); } catch (e) { console.error(e); t = { titulo: 'Algo deu errado', volta: 'hoje', html: h`<div class="vazio"><b>Esta tela não abriu</b><p>${e.message}</p><a class="bt" href="#/hoje">Voltar ao início</a></div>` }; }
-  if (nova && atual?.sair) atual.sair(); atual = t; document.body.className = `${t.fora ? 'fora' : ''} ${t.cheia ? 'cheia' : ''}`; document.title = t.titulo ? `${t.titulo} · Gym Rats` : 'Gym Rats';
+  if (nova && atual?.sair) atual.sair(); atual = t; document.body.className = `${t.fora ? 'fora' : ''} ${t.cheia ? 'cheia' : ''}`; document.title = t.titulo ? `${t.titulo} · Iron Rats` : 'Iron Rats';
   $('#topo').innerHTML = h`${t.volta ? h`<button class="so-ic" type="button" data-a="voltar" data-r="${t.volta}" aria-label="Voltar">${ic('volta')}</button>` : ''}<h1>${t.titulo || ''}</h1><span id="sinc"></span>${t.acao || ''}`.s; $('#tela').innerHTML = t.html.s; $('#nav').innerHTML = nav(t.aba).s; marcaSinc(); t.montar?.($('#tela')); $$('.abas').forEach(a => { const o = $('.on', a); if (o) a.scrollLeft = o.offsetLeft - (a.clientWidth - o.offsetWidth) / 2; }); if (nova) { scrollTo(0, 0); } else scrollTo(0, y);
 }
 function marcaSinc() { const e = $('#sinc'), m = $('#sinc-mais'); if (m) m.textContent = textoSinc(); if (!e) return; const ruim = usuario() && (estado.precisaEntrar || estado.erro || estado.recusados.length || (!navigator.onLine)); e.innerHTML = ruim ? h`<a class="so-ic" href="#/mais" aria-label="${textoSinc()}">${ic('nuvem', 22)}</a>`.s : ''; e.className = estado.precisaEntrar || estado.recusados.length ? 'sinc alerta' : 'sinc'; }

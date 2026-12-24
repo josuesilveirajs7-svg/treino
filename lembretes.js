@@ -20,7 +20,7 @@ export function telaLembretes() {
 }
 export function gerarIcs(l, agora = new Date()) {
   const D = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], z = n => String(n).padStart(2, '0'), e = s => s.replace(/[\\;,]/g, c => '\\' + c).replace(/\n/g, '\\n'); const ev = l.filter(x => x.ativo).map(x => { const [H, M] = x.hora.split(':'), d = new Date(agora); while (!x.dias.includes(d.getDay())) d.setDate(d.getDate() + 1); const t = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${H}${M}00`; return ['BEGIN:VEVENT', `UID:${x.id}@carga`, `DTSTAMP:${agora.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${t}`, 'DURATION:PT10M', `RRULE:FREQ=WEEKLY;BYDAY=${x.dias.map(k => D[k]).join(',')}`, `SUMMARY:${e(x.texto)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e(x.texto)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].join('\r\n'); });
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gym Rats//Lembretes//PT', ...ev, 'END:VCALENDAR', ''].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Iron Rats//Lembretes//PT', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
 export async function renovarInscricao() { try { if (!usuario() || !navigator.onLine) return; const s = await inscricao(); if (s) await gravarInscricao(s); } catch { /* tenta na próxima abertura */ } }
 export async function tirarAparelho() { try { const s = await inscricao(); if (s) { await sb.from('inscricoes_push').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); } } catch { /* sem rede: o servidor remove quando o endereço expirar */ } inscrito = false; }

@@ -37,9 +37,9 @@ const V = {     // vaga do treino -> opções em ordem de preferência
 const COMPOSTO = new Set(['agachar', 'agachar2', 'quadril', 'terra', 'supino', 'inclinado', 'militar', 'ombro', 'puxada', 'remada', 'remada2', 'avanco']);
 export const LESOES = { joelho: 'Joelho', ombro: 'Ombro', lombar: 'Lombar', punho: 'Punho', cotovelo: 'Cotovelo', quadril: 'Quadril', tornozelo: 'Tornozelo', pescoco: 'Pescoço' };
 const EVITA = {   // retirados do gerador quando há dor ou lesão na região
-  joelho: /Squat|Lunge|Step Ups|Leg Extensions|Burpee|Jump|Leg Press|Wall Sit|Knee Push-Up/, ombro: /Shoulder Press|Military|Barbell Bench|Incline Bench|Dips|Crossover|Dumbbell Flyes|Pullups|Lateral Raise|Pullover|Push-?[Uu]p|Burpee|Snow Angel/,
-  lombar: /Deadlift|Barbell Squat|Bent Over|Swings|Good Morning|Superman|Barbell Shoulder|Burpee|Hanging|Snow Angel|Jackknife/, punho: /Push-?[Uu]p|Burpee|Barbell Curl|Mountain|Dips/, cotovelo: /Skull|Overhead|Triceps Extension|Barbell Curl|Dips|Chin-Up|Close Triceps/,
-  quadril: /Squat|Lunge|Deadlift|Step Ups|Hip Thrust|Swings|Leg Press|Wall Sit|Jump/, tornozelo: /Calf|Jump|Burpee|Lunge|Step Ups|Mountain/, pescoco: /Shrug|Barbell Shoulder|Barbell Squat|Crunch(es)?$|Upright|Air Bike|Jackknife/,
+  joelho: /Squat|Lunge|Step Ups|Leg Extensions|Burpee|Jump|Leg Press|Wall Sit|Knee Push-Up|High Knees|Bear Crawl/, ombro: /Shoulder Press|Military|Barbell Bench|Incline Bench|Dips|Crossover|Dumbbell Flyes|Pullups|Lateral Raise|Pullover|Push-?[Uu]p|Burpee|Snow Angel|Inchworm|Bear Crawl|Reverse Plank|Shoulder Taps|Prone Swimmer|Prone Bodyweight/,
+  lombar: /Deadlift|Barbell Squat|Bent Over|Swings|Good Morning|Superman|Barbell Shoulder|Burpee|Hanging|Snow Angel|Jackknife|Prone Swimmer|Prone Bodyweight|Floor Leg Raise|Hollow|Russian Twist|Hindu|Inchworm/, punho: /Inchworm|Bear Crawl|Reverse Plank|Shoulder Taps|Bird Dog|Push-?[Uu]p|Burpee|Barbell Curl|Mountain|Dips/, cotovelo: /Skull|Overhead|Triceps Extension|Barbell Curl|Dips|Chin-Up|Close Triceps/,
+  quadril: /Squat|Lunge|Deadlift|Step Ups|Hip Thrust|Swings|Leg Press|Wall Sit|Jump|High Knees|Floor Leg Raise/, tornozelo: /High Knees|Pistol|Calf|Jump|Burpee|Lunge|Step Ups|Mountain/, pescoco: /Shrug|Barbell Shoulder|Barbell Squat|Crunch(es)?$|Upright|Air Bike|Jackknife|Hollow|Heel Touchers/,
 };
 const D = {
   corpoA: ['Corpo inteiro A', ['agachar', 'supino', 'remada', 'quadril', 'lateral', 'abdomen']],
@@ -59,26 +59,29 @@ const D = {
 };
 const AG = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
 const PARAM = { hipertrofia: { c: [6, 10, 120, 3], i: [10, 15, 75, 3], rir: 2 }, forca: { c: [3, 6, 180, 4], i: [8, 12, 90, 3], rir: 2 }, emagrecimento: { c: [8, 12, 90, 3], i: [12, 15, 60, 3], rir: 2 }, condicionamento: { c: [12, 20, 45, 3], i: [15, 20, 45, 3], rir: 3 } };
-// Calistenia em casa: só chão e parede. Cada vaga tem as opções de iniciante, intermediário e avançado.
+// Calistenia em casa: chão, parede, batente de porta e toalha. Cada vaga tem as opções de iniciante, intermediário e avançado.
+const igual = (...e) => [e, e, e];
 const K = {
-  agachar: [['Bodyweight Squat'], ['Freehand Jump Squat'], ['Split Jump']], agachar2: [['Bodyweight Walking Lunge'], ['Bodyweight Walking Lunge'], ['Freehand Jump Squat']], parede: [['Wall Sit'], ['Wall Sit'], ['Wall Sit']],
-  empurrar: [['Knee Push-Up'], ['Pushups'], ['Plyo Push-up']], empurrar2: [['Knee Push-Up'], ['Push-Up Wide'], ['Pushups (Close and Wide Hand Positions)']], triceps: [['Dead Bug'], ['Push-Ups - Close Triceps Position'], ['Push-Ups - Close Triceps Position']], ombro: [[], ['Pike Push-Up'], ['Pike Push-Up']],
-  costas: [['Superman'], ['Superman'], ['Superman']], costas2: [['Reverse Snow Angel', 'Superman'], ['Reverse Snow Angel', 'Superman'], ['Reverse Snow Angel', 'Superman']],
-  quadril: [['Butt Lift (Bridge)'], ['Single Leg Glute Bridge'], ['Single Leg Glute Bridge']], gluteo: [['Glute Kickback'], ['Glute Kickback'], ['Glute Kickback']], panturrilha: [['Bodyweight Calf Raise'], ['Single-Leg Calf Raise'], ['Single-Leg Calf Raise']],
-  centro: [['Dead Bug'], ['Reverse Crunch'], ['Jackknife Sit-Up', 'Reverse Crunch']], centro2: [['Crunches', 'Dead Bug'], ['Air Bike', 'Dead Bug'], ['Air Bike', 'Dead Bug']], prancha: [['Plank'], ['Plank'], ['Plank']], lado: [['Side Bridge'], ['Side Bridge'], ['Side Bridge']], folego: [['Jumping Jacks'], ['Mountain Climbers'], ['Burpees']],
+  agachar: [['Bodyweight Squat'], ['Freehand Jump Squat'], ['Wall-Assisted Pistol Squat']], afundo: [['Bodyweight Reverse Lunge'], ['Bodyweight Walking Lunge'], ['Alternating Split Squat Jumps']], lateral: [['Bodyweight Sumo Squat'], ['Bodyweight Side Lunge'], ['Bodyweight Side Lunge']], parede: igual('Wall Sit'),
+  empurrar: [['Knee Push-Up'], ['Pushups'], ['Plyo Push-up']], empurrar2: [['Wall Push-Up'], ['Push-Up Wide'], ['Pushups (Close and Wide Hand Positions)']], mergulho: [['Wall Push-Up'], ['Bodyweight Hindu Push-Up'], ['Bodyweight Hindu Push-Up']], ombro: [['Inchworm Walkout'], ['Pike Push-Up'], ['Pike Push-Up']], triceps: [['Reverse Plank'], ['Push-Ups - Close Triceps Position'], ['Push-Ups - Close Triceps Position']],
+  puxar: igual('Doorway Row', 'Prone Bodyweight Pulldown'), puxar2: igual('Seated Towel Row Hold', 'Reverse Snow Angel'), puxar3: igual('Prone Bodyweight Pulldown'), costas: igual('Superman'), costas2: igual('Reverse Snow Angel'), nadar: [['Bodyweight Bird Dog'], ['Prone Swimmer'], ['Prone Swimmer']],
+  posterior: [['Butt Lift (Bridge)'], ['Single Leg Glute Bridge'], ['Single Leg Glute Bridge']], posterior2: [['Reverse Plank'], ['Bodyweight Single-Leg Deadlift'], ['Glute Bridge Walkout']], gluteo: igual('Glute Kickback'), abdutor: igual('Side-Lying Leg Raise'), panturrilha: [['Bodyweight Calf Raise'], ['Single-Leg Calf Raise'], ['Single-Leg Calf Raise']],
+  centro: [['Dead Bug'], ['Floor Leg Raise', 'Reverse Crunch'], ['Jackknife Sit-Up', 'Reverse Crunch']], centro2: [['Crunches', 'Dead Bug'], ['Air Bike', 'Dead Bug'], ['Hollow Body Hold', 'Dead Bug']], prancha: [['Plank'], ['Plank Shoulder Taps'], ['Hollow Body Hold']], lado: igual('Side Bridge'), obliquo: [['Alternate Heel Touchers'], ['Russian Twist'], ['Russian Twist']],
+  folego: [['Jumping Jacks'], ['Mountain Climbers'], ['Burpees']], folego2: [['Shadow Boxing'], ['High Knees'], ['Star Jump']], folego3: [['High Knees'], ['Bear Crawl'], ['Bear Crawl']],
 };
 const KD = {
-  A: ['Corpo inteiro A', ['agachar', 'empurrar', 'costas', 'quadril', 'triceps', 'prancha']], B: ['Corpo inteiro B', ['parede', 'empurrar2', 'costas2', 'gluteo', 'ombro', 'panturrilha', 'centro']], C: ['Corpo inteiro C', ['agachar2', 'empurrar', 'costas', 'lado', 'centro2', 'folego']],
-  S1: ['Superiores A', ['empurrar', 'costas', 'ombro', 'costas2', 'triceps', 'prancha']], I1: ['Pernas e abdômen A', ['agachar', 'quadril', 'parede', 'panturrilha', 'centro']], S2: ['Superiores B', ['empurrar2', 'costas2', 'ombro', 'costas', 'lado', 'folego']], I2: ['Pernas e abdômen B', ['agachar2', 'gluteo', 'quadril', 'panturrilha', 'centro2']],
+  A: ['Corpo inteiro A', ['agachar', 'empurrar', 'puxar', 'posterior', 'costas2', 'prancha', 'panturrilha', 'folego']], B: ['Corpo inteiro B', ['afundo', 'puxar2', 'ombro', 'gluteo', 'costas', 'centro', 'triceps', 'folego2']], C: ['Corpo inteiro C', ['lateral', 'mergulho', 'puxar3', 'posterior2', 'nadar', 'obliquo', 'abdutor', 'folego3']],
+  S1: ['Superiores A', ['empurrar', 'puxar', 'ombro', 'costas2', 'triceps', 'prancha', 'lado', 'folego']], I1: ['Pernas e abdômen A', ['agachar', 'posterior', 'lateral', 'gluteo', 'centro', 'panturrilha', 'parede', 'folego2']], S2: ['Superiores B', ['puxar2', 'mergulho', 'puxar3', 'costas', 'nadar', 'obliquo', 'folego3']], I2: ['Pernas e abdômen B', ['afundo', 'posterior2', 'abdutor', 'panturrilha', 'centro2', 'parede', 'lado', 'folego']],
+  S3: ['Superiores C', ['puxar', 'empurrar2', 'costas2', 'ombro', 'costas', 'centro', 'prancha', 'folego2']], I3: ['Pernas e abdômen C', ['lateral', 'posterior', 'afundo', 'abdutor', 'gluteo', 'panturrilha', 'obliquo', 'folego3']],
 };
-const KDIV = { 1: ['A'], 2: ['A', 'B'], 3: ['A', 'B', 'C'], 4: ['S1', 'I1', 'S2', 'I2'], 5: ['S1', 'I1', 'S2', 'I2', 'C'], 6: ['S1', 'I1', 'S2', 'I2', 'S1', 'I1'] };
+const KDIV = { 1: ['A'], 2: ['A', 'B'], 3: ['A', 'B', 'C'], 4: ['S1', 'I1', 'S2', 'I2'], 5: ['S1', 'I1', 'S2', 'I2', 'C'], 6: ['S1', 'I1', 'S2', 'I2', 'S3', 'I3'] };
 export const NIVEIS_CAL = [['beginner', 'Iniciante', 'Flexão com joelhos no chão, agachamento e pranchas curtas'], ['intermediate', 'Intermediário', 'Para quem já faz 10 flexões completas'], ['expert', 'Avançado', 'Saltos, flexão com impulso e burpee. Para quem já faz 20 flexões completas']];
 const KP = [{ s: 3, r: [8, 12], t: [20, 30], d: 60, rir: 3 }, { s: 3, r: [10, 15], t: [30, 45], d: 60, rir: 2 }, { s: 4, r: [10, 15], t: [40, 60], d: 75, rir: 2 }];
 export function montarCalistenia(chave, nivel, lesoes = [], minutos = 0) {
   const n = Math.max(0, NIVEIS_CAL.findIndex(x => x[0] === nivel)), [nome, vagas] = KD[chave], p = KP[n], usados = new Set(), ex = [];
   for (const v of vagas) {
     const x = K[v][n].concat(n ? K[v].slice(0, n).reverse().flat() : []).filter(e => !lesoes.some(l => EVITA[l]?.test(e))).map(porNomeEn).find(e => e && !usados.has(e.i)); if (!x) continue;      // com dor na região, tenta a versão mais leve
-    usados.add(x.i); const forte = /Plyo|Split Jump|Jump Squat|Pike|Burpees/.test(x.e), [min, max] = x.t ? p.t : forte ? [6, 10] : p.r; ex.push({ id: x.i, series: x.e === 'Superman' ? 3 : p.s, min, max, rir: p.rir, descanso: forte ? 90 : p.d, tecnica: 'normal', grupo: '', tempo: !!x.t, nota: '' });
+    usados.add(x.i); const forte = /Plyo|Split Squat Jumps|Jump Squat|Pike|Burpees|Pistol|Star Jump|Hindu|Walkout/.test(x.e), [min, max] = x.t ? p.t : forte ? [6, 10] : p.r; ex.push({ id: x.i, series: ex.length < 4 ? p.s : 3, min, max, rir: p.rir, descanso: forte ? 90 : p.d, tecnica: 'normal', grupo: '', tempo: !!x.t, nota: '' });
   }
   return { nome, ex: caber(ex, minutos) };
 }

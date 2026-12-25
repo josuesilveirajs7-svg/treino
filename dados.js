@@ -7,7 +7,7 @@ export const COLECOES = ['perfil','ajustes','exercicios','exercicio_prefs','roti
 
 const cfg = window.CARGA_CONFIG?.firebase || {};
 export const temServidor = !!(cfg.apiKey && cfg.projectId);
-const app = temServidor ? F.initializeApp(cfg) : null;
+export const app = temServidor ? F.initializeApp(cfg) : null;
 export const auth = app && F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence], popupRedirectResolver: F.browserPopupRedirectResolver });
 export const nuvem = app && F.getFirestore(app);
 if (auth) auth.languageCode = 'pt-BR';

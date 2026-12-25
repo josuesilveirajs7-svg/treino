@@ -1,4 +1,5 @@
 // Tela inicial e registro rápido (qualquer coisa em até 2 toques).
+import { temFoto } from './ia.js';
 import { h, ic, reg, folha, fecharFolha, fmt, hoje, barra, medidor, dataLonga, DIAS, diaSemana, relativa, aviso } from './ui.js';
 import { um, todos, salvar } from './dados.js';
 import { metas, ajustes, pesos, rodape, nomeEx, perfil } from './comum.js';
@@ -30,7 +31,7 @@ export function telaHoje() {
 const bts = l => l.map(([a, i, n]) => h`<button class="bt claro" type="button" data-a="fazR" data-f="${a}" data-ml="${ajustes().copo}">${ic(i)} ${n}</button>`);
 reg({
   rapido: () => { const t = treinoDoDia(); folha('Registrar', h`<div class="rapidos">${S ? h`<a class="bt" href="#/sessao" data-a="irRapido" data-r="sessao">${ic('treino')} Continuar treino</a>` : h`<button class="bt" type="button" data-a="fazR" data-f="iniciar" data-id="${t?.rotina?.id || ''}">${ic('treino')} ${t?.rotina ? 'Treino de hoje' : 'Treino livre'}</button>`}
-    ${bts([['addComida', 'dieta', 'Comida'], ['maisAgua', 'agua', `Água, ${ajustes().copo} ml`], ['regPeso', 'peso', 'Peso']])}</div><h3>Outros registros</h3><div class="rapidos menores">${bts([['lerCodigo', 'codigo', 'Código de barras'], ['cardioManual', 'corre', 'Cardio'], ['checkin', 'lua', 'Sono e humor'], ['regSuplementos', 'comprimido', 'Suplementos'], ['regMedidas', 'evol', 'Medidas'], ['novaFoto', 'camera', 'Foto do corpo']])}</div>`); },
+    ${bts([['addComida', 'dieta', 'Comida'], ...(temFoto() ? [['fotoPrato', 'camera', 'Foto do prato']] : []), ['maisAgua', 'agua', `Água, ${ajustes().copo} ml`], ['regPeso', 'peso', 'Peso']])}</div><h3>Outros registros</h3><div class="rapidos menores">${bts([['lerCodigo', 'codigo', 'Código de barras'], ['cardioManual', 'corre', 'Cardio'], ['checkin', 'lua', 'Sono e humor'], ['regSuplementos', 'comprimido', 'Suplementos'], ['regMedidas', 'evol', 'Medidas'], ['novaFoto', 'camera', 'Foto do corpo']])}</div>`); },
   irRapido: ({ r }) => { fecharFolha(); ir(r); },
   maisAgua: async ({ ml }) => { await somarAgua(+ml); },
 });

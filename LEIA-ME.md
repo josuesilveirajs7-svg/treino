@@ -17,6 +17,15 @@ Dá para fazer tudo pelo celular.
 
 Esses quatro valores podem ficar públicos. Nunca coloque no repositório uma chave privada ou um arquivo de conta de serviço.
 
+### Foto do prato (opcional)
+
+A IA do Google estima os alimentos de uma foto. Funciona no plano gratuito, com um limite diário definido pelo Google, e só para maiores de 18 anos.
+
+1. No Firebase, abra **AI Services → AI Logic → Começar** e escolha **Gemini Developer API**.
+2. Em console.cloud.google.com/security/recaptcha, com o mesmo projeto, crie uma chave do tipo **Web** com o domínio do site (por exemplo `SEU-USUARIO.github.io`) e deixe a caixa de seleção ("checkbox") desmarcada.
+3. No Firebase, em **Security → App Check → Apps**, registre o app Web com **reCAPTCHA Enterprise** e cole a chave.
+4. Coloque a mesma chave em `fotoComida`, no `config.js`. É uma chave pública.
+
 ## 2. Publicar (GitHub Pages)
 
 1. No navegador do celular, entre no github.com e crie um repositório público, por exemplo `treino`.
@@ -81,4 +90,5 @@ Por dia: 50 mil leituras e 20 mil gravações. No total: 1 GB de dados, com as f
 - Cada pessoa só acessa os próprios registros (regras do `firestore.rules`). A exceção é a competição: quem participa vê o apelido, a cor, os dias treinados e as faltas dos outros participantes. As fotos do corpo também são só da dona da conta.
 - **Mais → Ajustes → Excluir conta** apaga a conta, os registros e as fotos do servidor e do aparelho. Fica só uma marca com o código interno da conta, sem nome nem e-mail, para impedir que outro celular reenvie os dados.
 - Quem administra o projeto Firebase consegue ver os dados pelo painel. Se outras pessoas usarem o seu app, avise.
+- A foto do prato, se você ativar, vai para a IA do Google. No plano gratuito, o Google pode usá-la para melhorar os produtos dele, com revisão por pessoas. O app não guarda a foto.
 - Ao ler um código de barras, só o número vai para o Open Food Facts. As fotos dos exercícios vêm do GitHub.

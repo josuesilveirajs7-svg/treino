@@ -10,5 +10,7 @@ window.CARGA_CONFIG = {
     appId: '1:768348567641:web:84c5ad3707005337c0d948'
   },
   // Só deixe true se você ativou o Google no Firebase (LEIA-ME, passo 1).
-  google: true
+  google: true,
+  // Foto do prato: chave de SITE do reCAPTCHA (LEIA-ME, passo opcional). Vazio = recurso escondido.
+  fotoComida: ''
 };

@@ -6,6 +6,7 @@ import { NUTRI, porcao, somar, gastoAdaptativo, calcularMetas, tendencia, semDef
 import { NOMES, alimento, buscarAl, usoRecente, medidasDe, lerCodigo, porCodigo, buscarOff, guardarOff, formAlimento, prefAl, totalReceita, grupoNome } from './alimentos.js';
 import { linhasMacro } from './inicio.js';
 import { ir, pintar, rota } from './rotas.js';
+import { temFoto, fotoPrato } from './ia.js';
 
 export const ABAS_DIETA = [['dieta', 'Diário'], ['cardapio', 'Cardápio'], ['receitas', 'Receitas'], ['compras', 'Compras']];
 let dia = null; export const diaDieta = () => dia || hoje(); export const irParaDia = d => { dia = d === hoje() ? null : d; };
@@ -20,7 +21,7 @@ export function telaDieta() {
   const d = diaDieta(), m = metas(), l = doDia(d), t = somar(l.map(x => x.n)), r = m.kcal - (t.kcal || 0), j = ajustes().jejum && jejumAtivo();
   return { titulo: 'Dieta', aba: 'dieta', acao: h`<button class="so-ic" type="button" data-a="menuDia" aria-label="Opções do dia">${ic('menu')}</button>`, html: h`${abas(ABAS_DIETA, 'dieta')}${seta(d)}
     <section class="cartao"><div class="restam"><b>${fmt(Math.abs(r), 0)}</b><span class="fraco">${r >= 0 ? 'kcal restantes' : 'kcal acima da meta'} de ${fmt(m.kcal, 0)}</span></div>${linhasMacro(t, m, ['p', 'c', 'g', 'fibra'])}<div class="cab"><span class="fraco">Sódio: ${fmt(t.sodio || 0, 0)} de até ${fmt(m.sodio, 0)} mg</span><a class="mais-link" href="#/nutrientes">Ver tudo</a></div></section>
-    ${j ? h`<a class="faixa" href="#/agua">Jejum em andamento: ${duracao((Date.now() - Date.parse(j.inicio)) / 1000)}</a>` : ''}
+    ${temFoto() ? h`<button class="bt largo" type="button" data-a="fotoPrato">${ic('camera', 20)} Foto do prato</button>` : ''}${j ? h`<a class="faixa" href="#/agua">Jejum em andamento: ${duracao((Date.now() - Date.parse(j.inicio)) / 1000)}</a>` : ''}
     ${refeicoesDe(d).map(n => { const i = l.filter(x => x.ref === n), s = somar(i.map(x => x.n)); return h`<section class="cartao refeicao"><div class="cab"><div class="item-t"><b>${n}</b><small>${i.length ? `${fmt(s.kcal || 0, 0)} kcal · P ${fmt(s.p || 0, 0)} · C ${fmt(s.c || 0, 0)} · G ${fmt(s.g || 0, 0)}` : 'Nada registrado'}</small></div>${i.length ? h`<button class="so-ic" type="button" data-a="menuRef" data-r="${n}" aria-label="Opções de ${n}">${ic('menu')}</button>` : ''}<button class="so-ic" type="button" data-a="addComida" data-r="${n}" aria-label="Adicionar em ${n}">${ic('mais')}</button></div>${i.map(x => h`<button class="item" type="button" data-a="editarDiario" data-id="${x.id}"><span class="item-t"><b>${x.nome}</b><small>${x.qtd}</small></span><strong class="val">${fmt(x.n.kcal, 0)} <i>kcal</i></strong></button>`)}</section>`; })}
     <button class="bt claro largo" type="button" data-a="copiarDe">${ic('copia', 20)} Copiar de outro dia</button><h2 class="grupo-t">Mais da dieta</h2><div class="lista">${item('#/agua', 'Água e suplementos', 'Copos do dia, jejum e doses', '', ic('agua', 22))}${item('#/nutrientes', 'Análise da dieta', 'Calorias e nutrientes ao longo dos dias', '', ic('evol', 22))}</div><p class="nota centro">Alimentos brasileiros: TACO, 4ª ed., NEPA/UNICAMP. Industrializados: Open Food Facts.</p>${rodape()}` };
 }
@@ -36,7 +37,7 @@ const redes = () => { const r = $$('#al-r').at(-1); if (r) r.innerHTML = resulta
 export function abrirBusca(a) {
   alvo = a; q = ''; achadosOff = null; lista = usoRecente().size ? 'rec' : 'todos';
   const d = folha(a.titulo || `Adicionar em ${a.ref}`, h`${a.pegar || !a.ref ? '' : selecao('Refeição', 'ref', refeicoesDe(a.data).map(r => [r, r]), a.ref, 'data-m="mudaRef"')}<div class="filtros"><label class="busca">${ic('busca', 20)}<input type="search" placeholder="Arroz, frango, banana…" data-i="buscaAl" aria-label="Buscar alimento" enterkeyhint="search"></label></div>
-    <div class="linha-botoes"><button class="bt claro mini-bt" type="button" data-a="codigoAl">${ic('codigo', 20)} Código</button><button class="bt claro mini-bt" type="button" data-a="novoAl">${ic('mais', 20)} Cadastrar</button></div><div id="al-abas">${abasAl()}</div><div id="al-r">${resultados()}</div>`); d.classList.add('alta');
+    <div class="linha-botoes"><button class="bt claro mini-bt" type="button" data-a="codigoAl">${ic('codigo', 20)} Código</button><button class="bt claro mini-bt" type="button" data-a="novoAl">${ic('mais', 20)} Cadastrar</button>${temFoto() && !a.pegar ? h`<button class="bt claro mini-bt" type="button" data-a="fotoPrato" data-v="busca">${ic('camera', 20)} Foto</button>` : ''}</div><div id="al-abas">${abasAl()}</div><div id="al-r">${resultados()}</div>`); d.classList.add('alta');
 }
 const abasAl = () => seg('listaAl', [['rec', 'Recentes'], ['todos', 'Todos'], ['fav', 'Favoritos'], ['meus', 'Meus']], lista);
 const texto = (a, i, qt) => { const m = medidasDe(a)[i]; return m[0] === 'Gramas' ? `${f2(qt)} g` : `${f2(qt)} × ${m[0].toLowerCase()} (${f2(Math.round(qt * m[1]))} g)`; };
@@ -93,6 +94,10 @@ export function telaNutrientes() {
 }
 reg({
   mudaDia: ({ d }) => { irParaDia(maisDias(diaDieta(), +d)); pintar(); }, addComida: ({ r }) => { const d = rota() === 'dieta' ? diaDieta() : hoje(); abrirBusca({ ref: r || refAgora(), data: d }); }, lerCodigo: async () => { alvo = { ref: refAgora(), data: hoje() }; await codigo(); }, codigoAl: codigo,
+  fotoPrato: async ({ v }) => {      // da busca, usa a refeição já escolhida; dos outros lugares, a do horário
+    const o = v === 'busca' ? { ref: alvo.ref, data: alvo.data } : { ref: refAgora(), data: rota() === 'dieta' ? diaDieta() : hoje() }, l = await fotoPrato(o, refeicoesDe(o.data)); if (!l) return;
+    const ids = l.itens.map(() => novoId()); await salvarVarios('diario', l.itens.map((x, i) => ({ ...x, id: ids[i], data: o.data, ref: l.ref, em: new Date(Date.now() + i).toISOString() })));
+    fecharTudo(); pintar(); aviso(`${plural(l.itens.length, 'item', 'itens')} em ${l.ref}`, '', async () => { await apagarVarios('diario', ids); pintar(); }); },
   novoAl: async () => { const a = await formAlimento({ nome: q.trim() }); if (a) await escolhido(a); }, listaAl: ({ v }) => { lista = v; achadosOff = null; $('#al-abas').innerHTML = abasAl().s; redes(); }, buscaOff: async (_, el) => { el.disabled = true; el.textContent = 'Buscando…'; try { achadosOff = await buscarOff(q.trim()); } finally { redes(); } }, voltaTaco: () => { achadosOff = null; redes(); },
   pegarAl: ({ id }) => escolhido(achadosOff?.find(a => a.id === id) && !um('alimentos', id) ? achadosOff.find(a => a.id === id) : alimento(id)), favAl: async ({ id }, el) => { const f = !A.a.fav; await guardarOff(A.a); if (A.a.fonte === 'receita') await salvar('receitas', { ...um('receitas', id), fav: f }); else await prefAl(id, { fav: f }); A.a.fav = f; el.lastChild.textContent = f ? ' Tirar dos favoritos' : ' Favoritar'; aviso(f ? 'Nos favoritos' : 'Tirado dos favoritos'); },
   corrigirAl: async ({ id }) => { const a = A.a, cb = A.aoSalvar; await guardarOff(a); fecharFolha(); const n = await formAlimento(um('alimentos', id)); if (n) folhaPorcao(n, null, cb); },

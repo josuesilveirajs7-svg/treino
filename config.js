@@ -12,5 +12,5 @@ window.CARGA_CONFIG = {
   // Só deixe true se você ativou o Google no Firebase (LEIA-ME, passo 1).
   google: true,
   // Foto do prato: chave de SITE do reCAPTCHA (LEIA-ME, passo opcional). Vazio = recurso escondido.
-  fotoComida: ''
+  fotoComida: '6LdPUVAuAAAAAD5iT91SzZTs3rdtfHzVVNB9DOa_'
 };

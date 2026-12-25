@@ -1,5 +1,5 @@
 // Competição entre as pessoas cadastradas: quem falta menos e quem treina mais.
-import { h, ic, cru, reg, folha, fecharFolha, campo, seg, aviso, confirmar, plural, $, hoje, maisDias } from './ui.js';
+import { h, ic, cru, reg, folha, fecharFolha, campo, seg, aviso, confirmar, plural, relativa, $, hoje, maisDias } from './ui.js';
 import { F, nuvem, temServidor, usuario, estado, sincronizar, aoMudar, meta, apagarMeta, todos } from './dados.js';
 import { contaSerie, segunda } from './calculos.js';
 import { perfil, rodape } from './comum.js';
@@ -66,7 +66,7 @@ export function calcularRanking(linhas, semanas, eu, hj = hoje()) {
       if (!k) semana = d.map(y => difDias(y, s) + 1).sort(); fez += d.length;
       faltas += Math.max(0, meta - d.length - (k ? 0 : difDias(f, hj) + (dias.has(hj) ? 0 : 1)));
     }
-    return { eu: x.u === eu, apelido: String(x.apelido), cor: VAR[x.cor] ? x.cor : 0, dias: fez, faltas, semana };
+    return { u: x.u, eu: x.u === eu, ultimo: [...dias].sort().at(-1) || '', apelido: String(x.apelido), cor: VAR[x.cor] ? x.cor : 0, dias: fez, faltas, semana };
   });
 }
 export function carregarRanking(forca) {      // busca as linhas e guarda para ver sem internet
@@ -91,10 +91,26 @@ const disco = (x, g = '') => h`<span class="disco ${g} ${x.cor === 4 || x.cor ==
 const valor = x => modo === 'faltas' ? h`<b class="val">${x.faltas} <i>${x.faltas === 1 ? 'falta' : 'faltas'}</i></b>` : h`<b class="val">${x.dias} <i>${x.dias === 1 ? 'dia' : 'dias'}</i></b>`;
 const semana = x => h`<span class="semana" role="img" aria-label="Treinou nesta semana: ${x.semana.length ? x.semana.map(d => DIAS[d - 1]).join(', ') : 'ainda não'}">${DIAS.map((d, i) => h`<i class="${x.semana.includes(i + 1) ? 'sim' : ''}">${d[0]}</i>`)}</span>`;
 const podio = t => h`<div class="podio">${[t[1], t[0], t[2]].map((x, i) => h`<div class="p${[2, 1, 3][i]} ${x.eu ? 'eu' : ''}">${disco(x, 'g')}<b>${x.apelido}</b>${valor(x)}<span>${x.pos}º</span></div>`)}</div>`;
+// o que falta para subir uma posição, ou quem vem logo atrás
+export function disputa(l, m) {
+  const eu = l.find(x => x.eu); if (!eu || l.length < 2) return '';
+  if (!eu.dias) return 'Treine para entrar na disputa. Quem ainda não treinou fica no fim da lista.';
+  const r = l.filter(x => x.pos < eu.pos).at(-1), q = l.find(x => x.pos > eu.pos && x.dias), iguais = l.filter(x => !x.eu && x.pos === eu.pos), d = (a, b) => { const f = b.faltas - a.faltas, t = a.dias - b.dias; return m === 'faltas' && f ? plural(f, 'falta', 'faltas') + ' a menos' : t > 0 ? `${dias(t)} a mais` : plural(f, 'falta', 'faltas') + ' a menos'; };
+  if (r) return `${r.apelido} está logo à sua frente, com ${d(r, eu)}.`;
+  if (iguais.length) return `Você divide a liderança com ${iguais.map(x => x.apelido).join(', ')}.`;
+  return q ? `Você lidera. ${q.apelido} vem logo atrás: você tem ${d(eu, q)}.` : 'Você lidera.';
+}
+const quando = d => !d ? 'nenhum' : relativa(d);
+function duelo(id) {
+  const c = PER.map(([k, n]) => [n, calcularRanking(R.l, k, usuario())]), de = (l, f) => l.find(f), eu = de(c[0][1], x => x.eu), x = de(c[0][1], y => y.u === id); if (!eu || !x) return;
+  const cel = y => h`<td><b>${y.dias}</b><small>${plural(y.faltas, 'falta', 'faltas')}</small></td>`, so = x.eu;
+  folha(so ? 'Sua presença' : `Você e ${x.apelido}`, h`<table class="duelo"><thead><tr><th><span class="fraco">Dias de treino</span></th><th>${disco(eu)}Você</th>${so ? '' : h`<th>${disco(x)}${x.apelido}</th>`}</tr></thead><tbody>${c.map(([n, l]) => h`<tr><th>${n}</th>${cel(de(l, y => y.eu))}${so ? '' : cel(de(l, y => y.u === id))}</tr>`)}<tr><th>Último treino</th><td>${quando(eu.ultimo)}</td>${so ? '' : h`<td>${quando(x.ultimo)}</td>`}</tr></tbody></table><p class="nota">A contagem de cada pessoa começa no dia em que ela entrou na competição.</p>`);
+}
+const treinaramHoje = l => { const t = l.filter(x => x.ultimo === hoje()); return h`<section class="cartao"><h2>Treinaram hoje</h2>${t.length ? h`<div class="hoje-rank">${t.map(x => h`<span>${disco(x)}${x.eu ? 'Você' : x.apelido}</span>`)}</div>` : h`<p class="fraco">Ninguém ainda. O primeiro treino do dia pode ser o seu.</p>`}</section>`; };
 const formulario = (n = '', c = 0, bt = 'Participar') => h`<form data-f="competir">${campo('Seu apelido no ranking', 'apelido', n, { req: 1, attr: 'minlength="2" maxlength="20"', ph: 'Como a turma te conhece' })}<fieldset><legend>Cor da sua anilha</legend><div class="cores">${CORES.map((t, i) => h`<label class="escolha"><input type="radio" name="cor" value="${i}" aria-label="${t}" ${cru(i === +c ? 'checked' : '')}><span><i class="disco" style="--c:var(${VAR[i]})"></i></span></label>`)}</div></fieldset><button class="bt largo">${bt}</button></form>`;
 const regras = () => h`<details class="cartao regras"><summary>Como as faltas são contadas</summary><ul class="erros"><li>Sua meta é o número de dias de treino do seu perfil${perfil() ? `: hoje, ${plural(perfil().diasSemana.length, 'dia', 'dias')} por semana` : ''}. Pode trocar o dia, o que vale é o total da semana.</li><li>Cada dia que faltar para a meta é uma falta. Na semana atual, só conta quando já não dá mais tempo de cumprir.</li><li>Vale treino com pelo menos uma série concluída ou cardio de 10 minutos ou mais. Dois treinos no mesmo dia contam um.</li><li>A contagem começa quando você entra. Se mudar os dias no perfil, a meta nova vale na segunda-feira seguinte.</li><li>No empate de faltas, fica na frente quem treinou mais dias. Sem nenhum treino no período, a pessoa vai para o fim da lista.</li></ul></details>`;
 export function telaCompeticao() {
-  const T = (html, aoAbrir) => ({ titulo: 'Competição', aba: 'mais', volta: 'hoje', html: h`${html}${rodape()}`, montar: aoAbrir });
+  const T = (html, aoAbrir) => ({ titulo: 'Competição', aba: 'competicao', html: h`${html}${rodape()}`, montar: aoAbrir });
   if (!temServidor) return T(h`<section class="cartao"><h2>Falta ligar o servidor</h2><p>A competição compara pessoas em celulares diferentes, então precisa de contas. Preencha o arquivo config.js com os dados do projeto Firebase.</p></section>${regras()}`);
   if (!usuario()) return T(h`<section class="cartao"><h2>Entre para competir</h2><p>O ranking compara quem tem conta no app. Seus registros deste aparelho vão junto.</p><button class="bt largo" type="button" data-a="irEntrar">Criar conta ou entrar</button></section>${regras()}`);
   const aoAbrir = () => { buscar(false); }, er = R.erro ? h`<p class="faixa alerta-meta">${R.erro}</p>` : '';
@@ -102,8 +118,8 @@ export function telaCompeticao() {
   if (R.fora) return T(h`${er}<section class="cartao"><h2>Entre na competição</h2><p>Compare sua presença na academia com a de quem também usa o app.</p>${formulario()}<p class="nota">Quem participa vê seu apelido, sua cor, quantos dias você treinou, suas faltas e em quais dias treinou nas últimas 12 semanas. Cargas, peso, dieta, fotos e e-mail continuam privados. Você pode sair quando quiser.</p></section>${regras()}`, aoAbrir);
   const l = ordenar(calcularRanking(R.l, per, usuario()), modo), eu = l.find(x => x.eu), top = l.filter(x => x.dias).length >= 3 ? l.slice(0, 3) : [];
   return T(h`${seg('modoRanking', [['faltas', 'Falta menos'], ['treinos', 'Treina mais']], modo)}${er}
-    ${eu ? h`<section class="heroi posicao"><div><small>Sua posição</small><b>${eu.pos}º</b><small>de ${l.length}</small></div><p>${dias(eu.dias)} de treino e ${faltas(eu.faltas)} ${per === 1 ? 'nesta semana' : `em ${per} semanas`}.${l.length === 1 ? ' Só você entrou até agora.' : ''}</p><button class="bt largo" type="button" data-a="convidar">${ic('compart', 20)} Chamar gente</button></section>` : ''}
-    <section class="cartao">${seg('perRanking', PER, per)}${top.length ? podio(top) : ''}<ol class="rank">${l.map(x => h`<li class="${x.eu ? 'eu' : ''}"><span class="pos">${x.pos}º</span>${disco(x)}<div class="item-t"><b>${x.apelido}${x.eu ? ' (você)' : ''}</b>${semana(x)}</div>${valor(x)}</li>`)}</ol></section>
+    ${eu ? h`<section class="heroi posicao"><div><small>Sua posição</small><b>${eu.pos}º</b><small>de ${l.length}</small></div><p>${dias(eu.dias)} de treino e ${faltas(eu.faltas)} ${per === 1 ? 'nesta semana' : `em ${per} semanas`}.${l.length === 1 ? ' Só você entrou até agora.' : ''}</p>${l.length > 1 ? h`<p><strong>${disputa(l, modo)}</strong></p>` : ''}<button class="bt largo" type="button" data-a="convidar">${ic('compart', 20)} Chamar gente</button></section>` : ''}
+    <section class="cartao">${seg('perRanking', PER, per)}${top.length ? podio(top) : ''}<ol class="rank">${l.map(x => h`<li class="${x.eu ? 'eu' : ''}"><button class="linha-rank" type="button" data-a="duelo" data-id="${x.u}"><span class="pos">${x.pos}º</span>${disco(x)}<div class="item-t"><b>${x.apelido}${x.eu ? ' (você)' : ''}</b>${semana(x)}</div>${valor(x)}</button></li>`)}</ol><p class="nota">Toque em alguém para comparar com você.</p></section>${treinaramHoje(l)}
     ${regras()}<div class="linha-botoes"><button class="bt claro" type="button" data-a="editarApelido">Apelido e cor</button><button class="bt claro" type="button" data-a="sairRanking">Sair da competição</button></div>`, aoAbrir);
 }
 export function cartaoRanking() {            // resumo na tela Hoje
@@ -114,7 +130,7 @@ export function cartaoRanking() {            // resumo na tela Hoje
   return h`<a class="cartao chamada" href="#/competicao">${ic('trofeu', 26)}<span class="item-t"><b>${eu ? `${eu.pos}º de ${l.length} na competição` : 'Entre na competição'}</b><small>${eu ? `${dias(eu.dias)} de treino e ${faltas(eu.faltas)} em 4 semanas` : 'Veja quem falta menos e quem treina mais'}</small></span>${ic('frente', 18)}</a>`;
 }
 reg({
-  modoRanking: ({ v }) => { modo = v; pintar(); }, perRanking: ({ v }) => { per = +v; pintar(); }, atualizarRanking: () => buscar(true),
+  duelo: ({ id }) => duelo(id), modoRanking: ({ v }) => { modo = v; pintar(); }, perRanking: ({ v }) => { per = +v; pintar(); }, atualizarRanking: () => buscar(true),
   convidar: async () => { const url = location.href.split('#')[0], texto = 'Entrei na competição do Iron Rats. Crie sua conta e vamos ver quem falta menos na academia:'; if (navigator.share) { try { await navigator.share({ title: 'Iron Rats', text: texto, url }); } catch (e) { if (e.name !== 'AbortError') throw e; } } else { await navigator.clipboard.writeText(`${texto} ${url}`); aviso('Convite copiado'); } },
   editarApelido: () => { const eu = R.l.find(x => x.u === usuario()); folha('Apelido e cor', formulario(eu?.apelido, eu?.cor, 'Salvar')); },
   sairRanking: async () => { if (!await confirmar('Sair da competição?', 'Seu nome some do ranking agora. Seus treinos continuam no app. Se voltar em menos de 28 dias, a contagem segue de onde estava.', 'Sair', true)) return; try { await sairDaCompeticao(); } catch (e) { throw new Error(traduz(e)); } await buscar(true); aviso('Você saiu da competição'); },

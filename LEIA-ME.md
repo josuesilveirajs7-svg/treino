@@ -43,7 +43,7 @@ A IA do Google estima os alimentos de uma foto. Funciona no plano gratuito, com 
 
 ### Competição
 
-Quem tem conta abre **Competição** na tela Hoje, escolhe um apelido e entra no ranking. O placar mostra quem falta menos e quem treina mais, na semana, em 4 ou em 12 semanas.
+Quem tem conta abre a aba **Ranking**, no menu de baixo, escolhe um apelido e entra na competição. O placar mostra quem falta menos e quem treina mais, na semana, em 4 ou em 12 semanas.
 
 - A participação é opcional. Quem não entra não aparece e não vê o ranking.
 - O ranking confia no que cada pessoa registra. O app não tem como conferir se ela foi mesmo à academia.

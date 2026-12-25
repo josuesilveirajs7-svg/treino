@@ -1,5 +1,5 @@
 // Evolução: resumo, histórico, músculos, corpo, fotos e recordes.
-import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, campo, area, selecao, chave, vazio, aviso, confirmar, fmt, num, $, relogio, hoje, maisDias, diaSemana, DIA3, dataCurta, dataLonga, relativa, plural, duracao, abas, seg, linhas, colunas, escolherArquivo, reduzirFoto, medidor } from './ui.js';
+import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, campo, area, selecao, chave, vazio, aviso, confirmar, fmt, num, $, relogio, hoje, maisDias, diaSemana, DIA3, dataCurta, dataLonga, relativa, plural, duracao, abas, item, seg, linhas, colunas, escolherArquivo, reduzirFoto, medidor } from './ui.js';
 import { um, todos, salvar, apagar, salvarFoto, lerFoto, apagarFoto, novoId } from './dados.js';
 import { MUSCULOS, perfil, pesos, pesoAtual, corpo, exercicio, rodape, horaMinuto } from './comum.js';
 import { tendencia, inclinacao, segunda, contaSerie, sequenciaSemanas, imc } from './calculos.js';
@@ -9,7 +9,7 @@ import { listaCardio } from './cardio.js';
 import { ir, pintar } from './rotas.js';
 import { compartilharTreino } from './imagem.js';
 
-export const ABAS_EVO = [['evolucao', 'Resumo'], ['musculos', 'Músculos'], ['corpo', 'Corpo'], ['recordes', 'Recordes'], ['relatorios', 'Relatórios']];
+export const ABAS_EVO = [['evolucao', 'Resumo'], ['musculos', 'Músculos'], ['corpo', 'Corpo'], ['recordes', 'Recordes']];
 export const datasTreino = () => [...todos('sessoes'), ...todos('cardios')].map(s => s.data);
 export const sequencia = () => sequenciaSemanas(datasTreino(), metaSemanal(), hoje());
 export function telaEvolucao() {
@@ -22,7 +22,7 @@ export function telaEvolucao() {
     <section class="cartao"><h2>Consistência</h2><div class="calor" role="img" aria-label="Dias treinados nas últimas ${sem} semanas">${[1, 2, 3, 4, 5, 6, 0].map((d, l) => h`<span class="rot">${l % 2 ? '' : DIA3[d]}</span>${Array.from({ length: sem }, (_, c) => { const dt = maisDias(ini, c * 7 + l); return h`<i class="${dt > hoje() ? 'fut' : cont[dt] ? 'sim' : ''}" title="${dataCurta(dt)}${cont[dt] ? ': treinou' : ''}"></i>`; })}`)}</div></section>
     <section class="cartao"><h2>Dias de treino por semana</h2>${colunas(freq.map(f => ({ r: dataCurta(f.ini), d: 'Semana de ' + dataCurta(f.ini), v: f.v })), { nome: 'Dias', alvo: { v: meta, nome: 'Meta' } })}</section>
     ${vol.some(v => v.v) ? h`<section class="cartao"><h2>Volume por semana</h2><p class="fraco">Carga × repetições, sem contar aquecimento.</p>${colunas(vol.map(f => ({ r: dataCurta(f.ini), d: 'Semana de ' + dataCurta(f.ini), v: f.v })), { nome: 'Volume', un: 'kg' })}</section>` : ''}
-    ${r30.length ? h`<p class="faixa">Nos últimos 30 dias: ${plural(r30.length, 'treino', 'treinos')}, média de ${duracao(r30.reduce((a, s) => a + s.duracao, 0) / r30.length)} cada.</p>` : ''}<a class="bt claro largo" href="#/historico">Histórico completo</a>${rodape()}` };
+    ${r30.length ? h`<p class="faixa">Nos últimos 30 dias: ${plural(r30.length, 'treino', 'treinos')}, média de ${duracao(r30.reduce((a, s) => a + s.duracao, 0) / r30.length)} cada.</p>` : ''}<a class="bt claro largo" href="#/historico">Histórico completo</a><h2 class="grupo-t">Mais da evolução</h2><div class="lista">${item('#/relatorios', 'Relatórios', 'Semana e mês, em PDF ou planilha', '', ic('nota', 22))}</div>${rodape()}` };
 }
 let nHist = 30;
 export function telaHistorico() {

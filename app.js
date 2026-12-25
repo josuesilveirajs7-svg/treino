@@ -1,5 +1,5 @@
 // Ponto de partida: abre os dados, cuida do login, desenha as telas e atualiza o app.
-import { h, ic, reg, acoes, aviso, folha, fecharFolha, fecharTudo, $, $$ } from './ui.js';
+import { h, ic, cru, reg, acoes, aviso, folha, fecharFolha, fecharTudo, $, $$ } from './ui.js';
 import { auth, F, temServidor, estado, usuario, abrir, sincronizar, agendar, aoMudar, meta } from './dados.js';
 import { perfil, ajustes, carregarCatalogo } from './comum.js';
 import { definirDesenho, rota, ir, pintar } from './rotas.js';
@@ -22,7 +22,7 @@ import { telaLembretes } from './lembretes.js';
 const TELAS = { hoje: telaHoje, treino: telaTreino, rotinas: telaRotinas, rotina: telaRotina, modelos: telaModelos, calendario: telaCalendario, exercicios: telaExercicios, exercicio: telaExercicio, sessao: telaSessao, ferramentas: telaFerramentas, cardio: telaCardio, 'cardio-ativo': telaCardioAtivo, historico: p => p ? telaSessaoFeita(p) : telaHistorico(), evolucao: telaEvolucao, musculos: telaMusculos, corpo: telaCorpo, recordes: telaRecordes, relatorios: telaRelatorios, dieta: telaDieta, cardapio: telaCardapio, receitas: telaReceitas, receita: telaReceita, compras: telaCompras, agua: telaAgua, nutrientes: telaNutrientes, habitos: telaHabitos, conquistas: telaConquistas, lembretes: telaLembretes, competicao: telaCompeticao, mais: telaMais, perfil: telaPerfil, metas: telaMetas, ajustes: telaAjustes, sobre: telaSobre, entrar: telaEntrar };
 let pronto = false, atual = null, erroBaixar = '';
 const semConta = () => !temServidor || localStorage.getItem('carga-local') === '1';
-const nav = aba => h`<div>${[['hoje', 'hoje', 'Hoje'], ['treino', 'treino', 'Treino'], 0, ['dieta', 'dieta', 'Dieta'], ['evolucao', 'evol', 'Evolução']].map(x => x ? h`<a href="#/${x[0]}" class="${aba === x[0] ? 'on' : ''}">${ic(x[1])}${x[2]}</a>` : h`<button type="button" data-a="rapido" aria-label="Registrar">${ic('mais', 28)}</button>`)}</div>`;
+const nav = aba => h`<div>${[['hoje', 'hoje', 'Hoje'], ['treino', 'treino', 'Treino'], ['dieta', 'dieta', 'Dieta'], ['evolucao', 'evol', 'Evolução'], ['mais', 'grade', 'Mais']].map(x => h`<a href="#/${x[0]}" class="${aba === x[0] ? 'on' : ''}" ${cru(aba === x[0] ? 'aria-current="page"' : '')}>${ic(x[1])}${x[2]}</a>`)}</div>`;
 function escolherTela() {
   const [r, ...p] = rota().split('/'); const pedir = !usuario() && (!semConta() || (temServidor && r === 'entrar')); if (!usuario() && !passouEntrada() && (pedir || !perfil())) return telaCapa(); if (pedir) return telaEntrar();
   if (!perfil()) return erroBaixar ? { fora: true, html: h`<div class="capa"><h1>Quase lá</h1><section class="cartao"><p>${erroBaixar}</p><button class="bt largo" type="button" data-a="tentarBaixar">Tentar de novo</button><button class="bt claro largo" type="button" data-a="comecarDoZero">Minha conta é nova, começar</button></section></div>` } : telaInicio0();

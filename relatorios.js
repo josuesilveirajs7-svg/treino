@@ -1,5 +1,5 @@
 // Relatórios semanal e mensal, PDF, CSV e importação (Iron Rats, Hevy, Strong e pesagens).
-import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, selecao, vazio, aviso, fmt, num, $, hoje, maisDias, dataCurta, plural, duracao, relogio, abas, seg, csv, lerCsv, entregar, escolherArquivo, isoLocal, semAcento } from './ui.js';
+import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, selecao, vazio, aviso, fmt, num, $, hoje, maisDias, dataCurta, plural, duracao, relogio, seg, csv, lerCsv, entregar, escolherArquivo, isoLocal, semAcento } from './ui.js';
 import { um, todos, salvar, salvarVarios, novoId } from './dados.js';
 import { MUSCULOS, exercicio, catalogo, porNomeEn, metas, rodape } from './comum.js';
 import { segunda, tendencia, NUTRI, contaSerie } from './calculos.js';
@@ -7,7 +7,7 @@ import { sessoes, volumeSessao, seriesSessao, seriesPorMusculo, recordesDaSessao
 import { pesos } from './comum.js';
 import { consumo, aguaDia } from './dieta.js';
 import { NOMES } from './alimentos.js';
-import { ABAS_EVO, MEDIDAS } from './evolucao.js';
+import { MEDIDAS } from './evolucao.js';
 import { metaSemanal } from './planos.js';
 import { TIPOS } from './cardio.js';
 import { Pdf } from './pdf.js';
@@ -26,7 +26,7 @@ export function dadosPeriodo(de, ate) {
 const comp = (a, b, f) => { if (!b) return ''; const p = (a - b) / b * 100; return Math.abs(p) < 1 ? 'igual ao anterior' : `${p > 0 ? '+' : ''}${fmt(p, 0)}% que o anterior`; };
 export function telaRelatorios() {
   const p = periodo(), r = dadosPeriodo(p.de, p.ate), a = dadosPeriodo(...p.ant), vz = !r.treinos && !r.dieta && !r.peso && r.sono == null, m = metas();
-  return { titulo: 'Relatórios', aba: 'evolucao', html: h`${abas(ABAS_EVO, 'relatorios')}${seg('tipoRel', [['sem', 'Semanal'], ['mes', 'Mensal']], tipo)}<div class="navega"><button class="so-ic" type="button" data-a="passoRel" data-d="-1" aria-label="Período anterior">${ic('volta')}</button><b>${p.nome}</b><button class="so-ic" type="button" data-a="passoRel" data-d="1" ${cru(passo >= 0 ? 'disabled' : '')} aria-label="Próximo período">${ic('frente')}</button></div>
+  return { titulo: 'Relatórios', aba: 'evolucao', volta: 'evolucao', html: h`${seg('tipoRel', [['sem', 'Semanal'], ['mes', 'Mensal']], tipo)}<div class="navega"><button class="so-ic" type="button" data-a="passoRel" data-d="-1" aria-label="Período anterior">${ic('volta')}</button><b>${p.nome}</b><button class="so-ic" type="button" data-a="passoRel" data-d="1" ${cru(passo >= 0 ? 'disabled' : '')} aria-label="Próximo período">${ic('frente')}</button></div>
     ${vz ? vazio('Nada registrado neste período', 'Use as setas para ver outro.') : h`<section class="cartao"><h2>Treino</h2><div class="numeros"><div><b>${r.treinos}</b><small>treinos${tipo === 'sem' ? `, meta ${metaSemanal()}` : ''}</small></div><div><b>${duracao(r.tempo)}</b><small>${comp(r.tempo, a.tempo) || 'no total'}</small></div><div><b>${r.series}</b><small>séries${comp(r.series, a.series) ? ', ' + comp(r.series, a.series) : ''}</small></div><div><b>${fmt(r.vol, 0)}</b><small>kg de volume${comp(r.vol, a.vol) ? ', ' + comp(r.vol, a.vol) : ''}</small></div>${r.km ? h`<div><b>${fmt(r.km, 1)}</b><small>km de cardio</small></div>` : ''}</div></section>
     ${r.mus.length ? h`<section class="cartao"><h2>Séries por músculo</h2><div class="barras">${r.mus.map(([k, v]) => h`<div><span>${MUSCULOS[k]}</span><div class="medidor"><i style="width:${v / r.mus[0][1] * 100}%;background:var(--dado)"></i></div><b>${fmt(v)}</b></div>`)}</div></section>` : ''}
     ${r.pr.length ? h`<section class="cartao"><h2>Recordes</h2><ul class="lista-simples">${r.pr.map(x => h`<li><span><b>${x.nome}</b><small>${x.tipo}, ${dataCurta(x.data)}</small></span><strong>${x.v}</strong></li>`)}</ul></section>` : ''}

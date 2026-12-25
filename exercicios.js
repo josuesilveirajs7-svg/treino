@@ -36,7 +36,7 @@ function resultado(f, acao, mais) {
   return h`<p class="conta">${fmt(r.length, 0)} exercícios</p><div class="lista">${r.slice(0, f.n).map(x => linhaEx(x, acao))}</div>${r.length > f.n ? h`<button class="bt claro largo" type="button" data-a="${mais}">Mostrar mais</button>` : ''}`;
 }
 export const telaExercicios = () => ({ titulo: 'Exercícios', aba: 'treino', html: h`${abas(ABAS_TREINO, 'exercicios')}${filtros(F, 'lib')}<div id="lib-r">${resultado(F, '', 'libMais')}</div><button class="bt largo" type="button" data-a="novoExercicio">${ic('mais')} Criar exercício</button>${rodape()}` });
-export const ABAS_TREINO = [['treino', 'Hoje'], ['rotinas', 'Rotinas'], ['calendario', 'Calendário'], ['exercicios', 'Exercícios'], ['cardio', 'Cardio']];
+export const ABAS_TREINO = [['treino', 'Treinar'], ['rotinas', 'Meus treinos'], ['exercicios', 'Exercícios']];
 const atualizaLib = () => { document.getElementById('lib-r').innerHTML = resultado(F, '', 'libMais').s; };
 
 export function telaExercicio(id) {

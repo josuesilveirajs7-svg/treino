@@ -1,5 +1,5 @@
 // Planejamento: tela de treino do dia, rotinas, programas, modelos, gerador e calendário.
-import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, campo, area, selecao, escolhas, marcados, chave, vazio, aviso, confirmar, fmt, abas, DIAS, DIA3, diaSemana, hoje, maisDias, dataCurta, dataLonga, num, $, barra, plural, seg, duracao, relativa } from './ui.js';
+import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, campo, area, selecao, escolhas, marcados, chave, vazio, aviso, confirmar, fmt, abas, item, DIAS, DIA3, diaSemana, hoje, maisDias, dataCurta, dataLonga, num, $, barra, plural, seg, duracao, relativa } from './ui.js';
 import { um, todos, salvar, salvarVarios, apagar, novoId } from './dados.js';
 import { perfil, exercicio, nomeEx, MUSCULOS, EQUIP, EXTRAS, equipDisponivel, passoDe, rodape, corpo } from './comum.js';
 import { segunda, semanaDoPrograma, aplicarSemana, PERIODIZACAO, OBJETIVOS } from './calculos.js';
@@ -25,31 +25,30 @@ export function telaTreino() {
   const t = treinoDoDia(), rs = todos('rotinas'), feito = todos('sessoes').filter(s => s.data === hoje()), ult = sessoes().slice(-3).reverse(), prox = proximoTreino();
   return { titulo: 'Treino', aba: 'treino', html: h`${abas(ABAS_TREINO, 'treino')}
     ${t?.semana.rot ? h`<p class="faixa">${t.programa.nome} · semana ${t.semana.n}${t.semana.total ? ` de ${t.semana.total}` : ''} · ${t.semana.rot}</p>` : t ? h`<p class="faixa">${t.programa.nome} · semana ${t.semana.n}${t.semana.total ? ` de ${t.semana.total}` : ''}</p>` : ''}
-    ${t?.semana.acabou ? h`<div class="cartao"><p>O programa chegou ao fim das ${t.semana.total} semanas. Recomece com cargas novas ou monte outro.</p><div class="linha-botoes"><button class="bt claro" type="button" data-a="recomecarPrograma" data-id="${t.programa.id}">Recomeçar</button><a class="bt claro" href="#/modelos">Trocar</a></div></div>` : ''}
+    ${t?.semana.acabou ? h`<div class="cartao"><p>O plano chegou ao fim das ${t.semana.total} semanas. Recomece com cargas novas ou monte outro.</p><div class="linha-botoes"><button class="bt claro" type="button" data-a="recomecarPrograma" data-id="${t.programa.id}">Recomeçar</button><a class="bt claro" href="#/modelos">Trocar</a></div></div>` : ''}
     ${feito.length ? h`<div class="cartao feito">${ic('ok')}<div><b>Treino de hoje feito</b><small>${feito.map(s => s.nome).join(', ')}</small></div><a class="bt claro" href="#/historico/${feito.at(-1).id}">Ver</a></div>` : ''}
     ${t?.rotina ? cartaoRotina(t.rotina, h`<ul class="previa">${t.rotina.ex.slice(0, 8).map(e => h`<li><span>${e.grupo ? h`<i class="grupo">${e.grupo}</i>` : ''}${nomeEx(e.id)}</span><b>${faixa(aplicarSemana(e, t.semana))}</b></li>`)}</ul>`)
       : t ? h`<div class="cartao"><h3>Hoje é descanso</h3><p class="fraco">${prox ? `Próximo: ${prox.rotina.nome}, ${DIAS[diaSemana(prox.data)].toLowerCase()}.` : 'Nenhum dia marcado no calendário.'}</p>${prox ? h`<button class="bt claro largo" type="button" data-a="iniciar" data-id="${prox.rotina.id}">Adiantar este treino</button>` : ''}</div>`
-      : h`<div class="cartao"><h3>Monte seu plano</h3><p class="fraco">Responda objetivo, tempo e equipamento. O app monta as rotinas e o calendário.</p><button class="bt largo" type="button" data-a="abrirGerador">Gerar meu treino</button><a class="bt claro largo" href="#/modelos">Ver modelos prontos</a></div>`}
-    <div class="linha-botoes"><button class="bt claro" type="button" data-a="iniciar">${ic('mais', 20)} Treino vazio</button><a class="bt claro" href="#/cardio">${ic('corre', 20)} Cardio</a></div>
-    <a class="bt claro largo" href="#/ferramentas">Calculadoras: anilhas, aquecimento e 1RM</a>
-    ${ult.length ? h`<section class="cartao"><h2>Últimos treinos</h2><div class="lista fina">${ult.map(s => h`<a class="item" href="#/historico/${s.id}"><span class="item-t"><b>${s.nome}</b><small>${relativa(s.data)} · ${duracao(s.duracao)} · ${plural(seriesSessao(s), 'série', 'séries')}${volumeSessao(s) ? ` · ${fmt(volumeSessao(s), 0)} kg` : ''}</small></span>${ic('frente', 18)}</a>`)}</div><a class="mais-link" href="#/historico">Ver histórico completo</a></section>` : ''}${rodape()}` };
+      : h`<div class="cartao"><h3>Monte seu plano</h3><p class="fraco">Responda objetivo, tempo e equipamento. O app monta os treinos e o calendário.</p><button class="bt largo" type="button" data-a="abrirGerador">Gerar meu treino</button><a class="bt claro largo" href="#/modelos">Ver modelos prontos</a></div>`}
+    <div class="linha-botoes"><button class="bt claro" type="button" data-a="iniciar">${ic('mais', 20)} Treino livre</button><a class="bt claro" href="#/cardio">${ic('corre', 20)} Cardio</a></div>
+    ${ult.length ? h`<section class="cartao"><h2>Últimos treinos</h2><div class="lista fina">${ult.map(s => h`<a class="item" href="#/historico/${s.id}"><span class="item-t"><b>${s.nome}</b><small>${relativa(s.data)} · ${duracao(s.duracao)} · ${plural(seriesSessao(s), 'série', 'séries')}${volumeSessao(s) ? ` · ${fmt(volumeSessao(s), 0)} kg` : ''}</small></span>${ic('frente', 18)}</a>`)}</div><a class="mais-link" href="#/historico">Ver histórico completo</a></section>` : ''}<div class="lista">${item('#/calendario', 'Calendário', 'Veja a semana e troque os dias', '', ic('calend', 22))}${item('#/ferramentas', 'Calculadoras', 'Anilhas, aquecimento e carga máxima', '', ic('treino', 22))}</div>${rodape()}` };
 }
 export function telaRotinas() {
   const ps = todos('programas').sort((a, b) => (b.ativo || 0) - (a.ativo || 0) || a.nome.localeCompare(b.nome)), rs = todos('rotinas'), em = new Set(ps.flatMap(p => p.rotinas)), soltas = rs.filter(r => !em.has(r.id)).sort((a, b) => a.nome.localeCompare(b.nome));
-  return { titulo: 'Rotinas', aba: 'treino', html: h`${abas(ABAS_TREINO, 'rotinas')}<div class="linha-botoes"><button class="bt" type="button" data-a="novaRotina">${ic('mais', 20)} Nova rotina</button><button class="bt claro" type="button" data-a="abrirGerador">Gerar treino</button></div><a class="bt claro largo" href="#/modelos">Modelos prontos</a>
+  return { titulo: 'Meus treinos', aba: 'treino', html: h`${abas(ABAS_TREINO, 'rotinas')}
     ${ps.map(p => h`<section class="programa"><div class="programa-topo"><h2>${p.nome}${p.ativo ? h` <em>Em uso</em>` : ''}</h2><button class="bt claro mini-bt" type="button" data-a="editarPrograma" data-id="${p.id}">Ajustar</button></div>${p.rotinas.map(id => um('rotinas', id)).filter(Boolean).map(r => cartaoRotina(r))}</section>`)}
-    ${soltas.length ? h`<section class="programa"><div class="programa-topo"><h2>Rotinas avulsas</h2></div>${soltas.map(r => cartaoRotina(r))}</section>` : ''}
-    ${!rs.length ? vazio('Nenhuma rotina ainda', 'Crie a sua, use um modelo ou deixe o app montar.') : h`<button class="bt claro largo" type="button" data-a="novoPrograma">Criar programa com minhas rotinas</button>`}${rodape()}` };
+    ${soltas.length ? h`<section class="programa"><div class="programa-topo"><h2>Fora do plano</h2></div>${soltas.map(r => cartaoRotina(r))}</section>` : ''}
+    ${rs.length ? '' : vazio('Nenhum treino ainda', 'Deixe o app montar para você, use um modelo ou crie do zero.')}<button class="bt ${rs.length ? 'claro ' : ''}largo" type="button" data-a="criarTreino">${ic('mais', 20)} Criar treino</button>${rodape()}` };
 }
 // ---------- editor de rotina ----------
 let R = null;           // rascunho
 export function telaRotina(id) {
-  if (!R || R.id !== id) { const o = um('rotinas', id); if (!o) return { titulo: 'Rotina', volta: 'rotinas', html: vazio('Rotina não encontrada', 'Ela pode ter sido excluída.') }; R = structuredClone(o); }
+  if (!R || R.id !== id) { const o = um('rotinas', id); if (!o) return { titulo: 'Treino', volta: 'rotinas', html: vazio('Treino não encontrado', 'Ele pode ter sido excluído.') }; R = structuredClone(o); }
   return { titulo: R.nome, aba: 'treino', volta: 'rotinas', acao: h`<button class="so-ic" type="button" data-a="menuRotina" aria-label="Mais opções">${ic('menu')}</button>`, html: h`
-    <label class="campo"><span>Nome da rotina</span><input value="${R.nome}" data-m="rotNome" maxlength="60"></label>
+    <label class="campo"><span>Nome do treino</span><input value="${R.nome}" data-m="rotNome" maxlength="60"></label>
     <div class="lista-ed">${R.ex.map((e, i) => { const x = exercicio(e.id); return h`<article class="cartao ed"><button class="ed-nome" type="button" data-a="editarItem" data-n="${i}">${e.grupo ? h`<i class="grupo">${e.grupo}</i>` : ''}<span><b>${x?.n || 'Exercício removido'}</b><small>${faixa(e)} · descanso ${e.descanso}s${e.tecnica !== 'normal' ? ' · ' + TECNICAS[e.tecnica] : ''}${e.aquece ? ' · com aquecimento' : ''}</small></span></button>
       <div class="ed-bts"><button class="so-ic" type="button" data-a="moverItem" data-n="${i}" data-d="-1" ${cru(i ? '' : 'disabled')} aria-label="Subir">${ic('sobe', 20)}</button><button class="so-ic" type="button" data-a="moverItem" data-n="${i}" data-d="1" ${cru(i < R.ex.length - 1 ? '' : 'disabled')} aria-label="Descer">${ic('desce', 20)}</button><button class="so-ic" type="button" data-a="tirarItem" data-n="${i}" aria-label="Tirar">${ic('lixo', 20)}</button></div></article>`; })}</div>
-    ${R.ex.length ? '' : vazio('Rotina vazia', 'Adicione o primeiro exercício.')}
+    ${R.ex.length ? '' : vazio('Treino vazio', 'Adicione o primeiro exercício.')}
     <button class="bt claro largo" type="button" data-a="addItem">${ic('mais', 20)} Adicionar exercício</button>
     <label class="campo"><span>Observações</span><textarea rows="2" data-m="rotNotas">${R.notas || ''}</textarea></label>
     ${R.ex.length ? h`<button class="bt largo" type="button" data-a="iniciar" data-id="${R.id}">${ic('play', 20)} Iniciar treino</button><p class="nota centro">Cerca de ${minutosRotina(R)} min. As mudanças são salvas sozinhas.</p>` : ''}` };
@@ -81,49 +80,52 @@ async function instalar(g) {
 }
 function folhaPrograma(p) {
   const rs = todos('rotinas').sort((a, b) => a.nome.localeCompare(b.nome));
-  folha(p.novo ? 'Novo programa' : 'Ajustar programa', h`<form data-f="programa"><input type="hidden" name="id" value="${p.id}">${campo('Nome', 'nome', p.nome, { req: 1 })}
+  folha(p.novo ? 'Novo plano' : 'Ajustar plano', h`<form data-f="programa"><input type="hidden" name="id" value="${p.id}">${campo('Nome', 'nome', p.nome, { req: 1 })}
     <fieldset><legend>Dia da semana</legend>${[1, 2, 3, 4, 5, 6, 0].map(d => selecao(DIAS[d], 'd' + d, [['', 'Descanso'], ...rs.map(r => [r.id, r.nome])], p.agenda[d]))}</fieldset>
     <fieldset><legend>Periodização</legend>${escolhas('modelo', Object.entries(PERIODIZACAO).map(([k, v]) => [k, ...v]), p.modelo)}</fieldset>
     <div class="dois">${campo('Duração', 'semanas', p.semanas || '', { int: 1, un: 'sem', ph: 'sem fim' })}${selecao('Semana leve', 'deload', [[0, 'Nunca'], [4, 'A cada 4'], [5, 'A cada 5'], [6, 'A cada 6'], [8, 'A cada 8']], p.deload)}</div>${campo('Início', 'inicio', p.inicio, { tipo: 'date', req: 1 })}
-    ${chave('Usar este programa agora', 'ativo', p.ativo)}<button class="bt largo">Salvar</button>${p.novo ? '' : h`<button class="bt claro largo" type="button" data-a="apagarPrograma" data-id="${p.id}">Excluir programa</button>`}</form>`).classList.add('alta');
+    ${chave('Usar este plano agora', 'ativo', p.ativo)}<button class="bt largo">Salvar</button>${p.novo ? '' : h`<button class="bt claro largo" type="button" data-a="apagarPrograma" data-id="${p.id}">Excluir plano</button>`}</form>`).classList.add('alta');
 }
 // ---------- calendário ----------
 let semanaVista = 0;
 export function telaCalendario() {
   const ini = maisDias(segunda(hoje()), semanaVista * 7), p = programaAtivo(), dias = Array.from({ length: 7 }, (_, i) => maisDias(ini, i)), sm = p && semanaDoPrograma(p, ini);
-  return { titulo: 'Calendário', aba: 'treino', html: h`${abas(ABAS_TREINO, 'calendario')}<div class="navega"><button class="so-ic" type="button" data-a="semanaCal" data-d="-1" aria-label="Semana anterior">${ic('volta')}</button><b>${dataCurta(ini)} a ${dataCurta(dias[6])}</b><button class="so-ic" type="button" data-a="semanaCal" data-d="1" aria-label="Próxima semana">${ic('frente')}</button></div>
+  return { titulo: 'Calendário', aba: 'treino', volta: 'treino', html: h`<div class="navega"><button class="so-ic" type="button" data-a="semanaCal" data-d="-1" aria-label="Semana anterior">${ic('volta')}</button><b>${dataCurta(ini)} a ${dataCurta(dias[6])}</b><button class="so-ic" type="button" data-a="semanaCal" data-d="1" aria-label="Próxima semana">${ic('frente')}</button></div>
     ${p ? h`<p class="faixa">${p.nome}${ini >= segunda(p.inicio) ? ` · semana ${sm.n}${sm.rot ? ' · ' + sm.rot : ''}` : ' · ainda não começou'}</p>` : ''}
     <div class="agenda">${dias.map(d => { const ss = todos('sessoes').filter(s => s.data === d), cs = todos('cardios').filter(s => s.data === d), r = p && d >= p.inicio && um('rotinas', p.agenda[diaSemana(d)] || '-'), falta = r && !ss.length && d < hoje();
       return h`<div class="dia ${d === hoje() ? 'hoje' : ''}"><time><b>${d.slice(8)}</b>${DIA3[diaSemana(d)]}</time><div class="dia-c">${ss.map(s => h`<a class="ev ok" href="#/historico/${s.id}">${ic('ok', 16)} ${s.nome}</a>`)}${cs.map(c => h`<a class="ev ok" href="#/cardio">${ic('corre', 16)} ${c.nome}${c.km ? ` · ${fmt(c.km, 2)} km` : ''}</a>`)}${r && !ss.some(s => s.rotina === r.id) ? h`<a class="ev ${falta ? 'falta' : ''}" href="#/rotina/${r.id}">${r.nome}</a>` : ''}${!ss.length && !cs.length && !r ? h`<span class="fraco">Descanso</span>` : ''}</div>${p ? h`<button class="so-ic" type="button" data-a="trocarDia" data-d="${diaSemana(d)}" aria-label="Mudar treino de ${DIAS[diaSemana(d)]}">${ic('edita', 18)}</button>` : ''}</div>`; })}</div>
-    ${p ? h`<button class="bt claro largo" type="button" data-a="editarPrograma" data-id="${p.id}">Periodização e semana leve</button>` : vazio('Sem programa em uso', 'Gere um treino ou crie um programa para ver a semana montada.', h`<button class="bt" type="button" data-a="abrirGerador">Gerar treino</button>`)}${rodape()}` };
+    ${p ? h`<button class="bt claro largo" type="button" data-a="editarPrograma" data-id="${p.id}">Periodização e semana leve</button>` : vazio('Sem plano em uso', 'Crie um treino para ver a semana montada.', h`<button class="bt" type="button" data-a="abrirGerador">Gerar treino</button>`)}${rodape()}` };
 }
 reg({
-  novaRotina: async () => { const r = await salvar('rotinas', { nome: 'Nova rotina', ex: [], criada: hoje() }); ir('rotina/' + r.id); },
+  criarTreino: () => { const op = (a, t, sub, i) => h`<button class="item" type="button" data-a="fazR" data-f="${a}">${ic(i, 22)}<span class="item-t"><b>${t}</b><small>${sub}</small></span>${ic('frente', 18)}</button>`;
+    folha('Criar treino', h`<div class="lista">${op('abrirGerador', 'Montar para mim', 'O app escolhe pelo seu objetivo, tempo e equipamento', 'treino')}${op('verModelos', 'Usar um modelo pronto', 'Divisões conhecidas, como ABC e corpo inteiro', 'lista')}${op('novaRotina', 'Criar do zero', 'Você escolhe cada exercício', 'edita')}${todos('rotinas').length ? op('novoPrograma', 'Organizar a semana', 'Junte seus treinos em um plano, com os dias de cada um', 'calend') : ''}</div>`); },
+  verModelos: () => ir('modelos'),
+  novaRotina: async () => { const r = await salvar('rotinas', { nome: 'Novo treino', ex: [], criada: hoje() }); ir('rotina/' + r.id); },
   addItem: async () => { const x = await escolherExercicio(); if (x) { R.ex.push(itemNovo(x)); await guardarR(); } },
   editarItem: ({ n }) => folhaItem(+n),
   trocarItem: async ({ n }) => { fecharFolha(); const x = await escolherExercicio('Trocar exercício'); if (x) { const a = R.ex[n]; R.ex[n] = { ...itemNovo(x), ...(!!a.tempo === !!x.t ? { series: a.series, min: a.min, max: a.max, rir: a.rir, descanso: a.descanso, tecnica: a.tecnica, minutos: a.minutos } : {}), grupo: a.grupo }; await guardarR(); } },
   moverItem: async ({ n, d }) => { const i = +n, j = i + +d; [R.ex[i], R.ex[j]] = [R.ex[j], R.ex[i]]; await guardarR(); },
   tirarItem: async ({ n }) => { const [e] = R.ex.splice(+n, 1), rr = R; await guardarR(); aviso('Exercício tirado', '', async () => { rr.ex.splice(+n, 0, e); await salvar('rotinas', rr); pintar(); }); },
-  menuRotina: () => folha('Opções da rotina', h`<button class="bt claro largo" type="button" data-a="duplicarRotina">${ic('copia', 20)} Duplicar</button><button class="bt claro largo" type="button" data-a="apagarRotina">${ic('lixo', 20)} Excluir</button>`),
+  menuRotina: () => folha('Opções do treino', h`<button class="bt claro largo" type="button" data-a="duplicarRotina">${ic('copia', 20)} Duplicar</button><button class="bt claro largo" type="button" data-a="apagarRotina">${ic('lixo', 20)} Excluir</button>`),
   duplicarRotina: async () => { const r = await salvar('rotinas', { ...R, id: novoId(), nome: R.nome + ' (cópia)' }); fecharTudo(); ir('rotina/' + r.id); },
-  apagarRotina: async () => { fecharFolha(); if (!await confirmar('Excluir rotina?', 'Ela também sai dos programas. O histórico de treinos continua.', 'Excluir', true)) return; const id = R.id;
+  apagarRotina: async () => { fecharFolha(); if (!await confirmar('Excluir treino?', 'Ele também sai dos planos. O histórico de treinos continua.', 'Excluir', true)) return; const id = R.id;
     await salvarVarios('programas', todos('programas').filter(p => p.rotinas.includes(id) || Object.values(p.agenda).includes(id)).map(p => ({ ...p, rotinas: p.rotinas.filter(x => x !== id), agenda: Object.fromEntries(Object.entries(p.agenda).filter(([, v]) => v !== id)) }))); await apagar('rotinas', id); R = null; ir('rotinas'); },
-  abrirGerador, usarModelo: async ({ id }) => { const m = MODELOS.find(m => m.id === id), p = perfil() || {}, ds = p.diasSemana?.map(Number); if (programaAtivo() && !await confirmar('Trocar de programa?', 'O programa atual fica guardado em Rotinas.', 'Trocar')) return;
+  abrirGerador, usarModelo: async ({ id }) => { const m = MODELOS.find(m => m.id === id), p = perfil() || {}, ds = p.diasSemana?.map(Number); if (programaAtivo() && !await confirmar('Trocar de plano?', 'O plano atual fica guardado em Meus treinos.', 'Trocar')) return;
     const g = gerar({ nome: m.nome, chaves: m.dias, eq: m.eq || equipDisponivel(), lesoes: p.lesoes || [], nivel: m.nivel, obj: m.obj, minutos: p.minutos && !['abcde'].includes(id) ? Math.max(45, p.minutos) : 0, diasSemana: ds });
-    if (!g.rotinas.length) return aviso('Com o equipamento do seu perfil não sobrou exercício. Reveja o perfil.', 'erro'); await instalar(g); ir('rotinas'); aviso(g.cortes || 'Programa pronto e em uso'); },
+    if (!g.rotinas.length) return aviso('Com o equipamento do seu perfil não sobrou exercício. Reveja o perfil.', 'erro'); await instalar(g); ir('rotinas'); aviso(g.cortes || 'Plano pronto e em uso'); },
   novoPrograma: () => folhaPrograma({ id: novoId(), novo: true, nome: '', agenda: {}, modelo: 'fixa', semanas: 8, deload: 0, inicio: hoje(), ativo: true }),
   editarPrograma: ({ id }) => folhaPrograma(um('programas', id)),
-  recomecarPrograma: async ({ id }) => { await salvar('programas', { ...um('programas', id), inicio: hoje() }); aviso('Programa recomeçado'); pintar(); },
-  apagarPrograma: async ({ id }) => { if (await confirmar('Excluir programa?', 'As rotinas continuam na lista de avulsas.', 'Excluir', true)) { await apagar('programas', id); fecharTudo(); pintar(); } },
+  recomecarPrograma: async ({ id }) => { await salvar('programas', { ...um('programas', id), inicio: hoje() }); aviso('Plano recomeçado'); pintar(); },
+  apagarPrograma: async ({ id }) => { if (await confirmar('Excluir plano?', 'Os treinos continuam em Meus treinos.', 'Excluir', true)) { await apagar('programas', id); fecharTudo(); pintar(); } },
   semanaCal: ({ d }) => { semanaVista += +d; pintar(); },
   trocarDia: ({ d }) => { const p = programaAtivo(); folha(DIAS[d], h`<div class="lista">${[{ id: '', nome: 'Descanso' }, ...todos('rotinas')].map(r => h`<button class="item" type="button" data-a="definirDia" data-d="${d}" data-id="${r.id}"><span class="item-t"><b>${r.nome}</b></span>${(p.agenda[d] || '') === r.id ? ic('ok', 20) : ''}</button>`)}</div>`); },
   definirDia: async ({ d, id }) => { const p = structuredClone(programaAtivo()); if (id) { p.agenda[d] = id; if (!p.rotinas.includes(id)) p.rotinas.push(id); } else delete p.agenda[d]; await salvar('programas', p); fecharFolha(); pintar(); },
-}, { rotNome: async (_, el) => { R.nome = el.value.trim() || 'Rotina'; await salvar('rotinas', R); }, rotNotas: async (_, el) => { R.notas = el.value; await salvar('rotinas', R); } }, {
+}, { rotNome: async (_, el) => { R.nome = el.value.trim() || 'Treino'; await salvar('rotinas', R); }, rotNotas: async (_, el) => { R.notas = el.value; await salvar('rotinas', R); } }, {
   itemRotina: async (d, f) => { const e = R.ex[+d.n], n = (k, a, b, c) => Math.min(b, Math.max(a, Math.round(num(d[k]) ?? c))); e.series = n('series', 1, 20, 3); e.min = n('min', 1, 3600, 8); e.max = Math.max(e.min, n('max', 1, 3600, 12)); e.descanso = n('descanso', 0, 900, 90); if ('rir' in d) e.rir = n('rir', 0, 6, 2); e.tecnica = d.tecnica; e.minutos = n('minutos', 1, 90, 10); e.grupo = d.grupo; e.aquece = !!d.aquece; e.nota = d.nota.trim(); fecharFolha(); await guardarR(); },
   gerar: async (d, f) => { const ds = marcados(f, 'dias').map(Number), eq = marcados(f, 'eq'); if (!ds.length) return aviso('Escolha pelo menos um dia.', 'erro'); if (!eq.length) return aviso('Marque pelo menos "Peso do corpo".', 'erro');
     const g = gerar({ nome: `${OBJETIVOS[d.obj].nome}, ${plural(Math.min(6, ds.length), 'dia', 'dias')}`, n: ds.length, diasSemana: ds.slice(0, 6), obj: d.obj, minutos: +d.min, nivel: d.nivel, eq, lesoes: marcados(f, 'les') });
     if (!g.rotinas.length) return aviso('Não sobrou exercício com essas opções. Marque mais equipamentos.', 'erro'); await instalar(g); fecharTudo(); ir('rotinas'); aviso(g.cortes || 'Treino montado. Ajuste o que quiser.'); },
   programa: async d => { const ant = um('programas', d.id) || {}, agenda = {}; for (let i = 0; i < 7; i++) if (d['d' + i]) agenda[i] = d['d' + i]; const ativo = !!d.ativo;
     if (ativo) await salvarVarios('programas', todos('programas').filter(p => p.ativo && p.id !== d.id).map(p => ({ ...p, ativo: false })));
-    await salvar('programas', { ...ant, id: d.id, nome: d.nome.trim(), agenda, rotinas: [...new Set([...(ant.rotinas || []), ...Object.values(agenda)])], modelo: d.modelo || 'fixa', semanas: Math.max(0, Math.round(num(d.semanas) || 0)), deload: +d.deload, inicio: d.inicio, ativo }); fecharFolha(); pintar(); aviso('Programa salvo'); },
+    await salvar('programas', { ...ant, id: d.id, nome: d.nome.trim(), agenda, rotinas: [...new Set([...(ant.rotinas || []), ...Object.values(agenda)])], modelo: d.modelo || 'fixa', semanas: Math.max(0, Math.round(num(d.semanas) || 0)), deload: +d.deload, inicio: d.inicio, ativo }); fecharFolha(); pintar(); aviso('Plano salvo'); },
 });

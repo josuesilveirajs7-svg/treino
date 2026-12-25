@@ -26,7 +26,9 @@ export const EXTRAS = { banco: 'Banco', barrafixa: 'Barra fixa', paralelas: 'Par
 export const NIVEIS = { beginner: 'Iniciante', intermediate: 'Intermediário', expert: 'Avançado' };
 export const CATEG = { strength: 'Força', stretching: 'Alongamento', plyometrics: 'Pliometria', powerlifting: 'Powerlifting', cardio: 'Cardio', 'olympic weightlifting': 'Levantamento olímpico', strongman: 'Strongman' };
 const FOTO = 'yuhonas/free-exercise-db', COMMIT = 'a304abf2afcf2d2e89db658431f2a1ae52b5ebf1';
-export const fotoUrl = (x, i) => `https://raw.githubusercontent.com/${FOTO}/${COMMIT}/exercises/${x.i}/${x.g[i]}`;
+// exercícios sem foto no projeto têm um desenho próprio: c = cabeça, l = traços, v = parede, z = visto de cima
+const desenho = (d, i) => { const b = d[i], linha = p => `<polyline points="${p.map(q => q.join()).join(' ')}"/>`; return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="480" height="360"><rect width="120" height="90" fill="#eceef1"/>${b.z ? '' : '<path d="M0 82h120v8H0z" fill="#cfd4da"/>'}${b.v ? `<path d="M0 0h${b.v}v82H0z" fill="#cfd4da"/>` : ''}<g fill="none" stroke="#14171a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${b.l.map(linha).join('')}</g><circle cx="${b.c[0]}" cy="${b.c[1]}" r="7" fill="#d7263d"/></svg>`); };
+export const fotoUrl = (x, i) => x.d ? desenho(x.d, i) : `https://raw.githubusercontent.com/${FOTO}/${COMMIT}/exercises/${x.i}/${x.g[i]}`;
 export const fotoReserva = u => u.replace(`https://raw.githubusercontent.com/${FOTO}/${COMMIT}/`, `https://cdn.jsdelivr.net/gh/${FOTO}@${COMMIT}/`);
 
 const base = new Map(), porEn = new Map(); let lista = [];

@@ -12,12 +12,12 @@ const V = {     // vaga do treino -> opções em ordem de preferência
   terra: ['Barbell Deadlift', 'Romanian Deadlift', 'Stiff-Legged Dumbbell Deadlift', 'One-Arm Kettlebell Swings', 'Band Good Morning', 'Single Leg Glute Bridge'],
   flexora: ['Seated Leg Curl', 'Lying Leg Curls', 'Seated Band Hamstring Curl', 'Stiff-Legged Dumbbell Deadlift', 'Butt Lift (Bridge)'],
   gluteo: ['Barbell Hip Thrust', 'Thigh Abductor', 'Hip Lift with Band', 'Single Leg Glute Bridge', 'Butt Lift (Bridge)'],
-  panturrilha: ['Standing Calf Raises', 'Seated Calf Raise', 'Standing Dumbbell Calf Raise', 'Calf Raises - With Bands'],
+  panturrilha: ['Standing Calf Raises', 'Seated Calf Raise', 'Standing Dumbbell Calf Raise', 'Calf Raises - With Bands', 'Bodyweight Calf Raise'],
   supino: ['Barbell Bench Press - Medium Grip', 'Dumbbell Bench Press', 'Machine Bench Press', 'Bench Press - With Bands', 'Pushups'],
   supinoLeve: ['Machine Bench Press', 'Dumbbell Bench Press', 'Pushups'],
   inclinado: ['Incline Dumbbell Press', 'Barbell Incline Bench Press - Medium Grip', 'Smith Machine Incline Bench Press', 'Push-Ups With Feet Elevated'],
   peitoIso: ['Cable Crossover', 'Butterfly', 'Dumbbell Flyes', 'Cross Over - With Bands', 'Push-Up Wide'],
-  ombro: ['Dumbbell Shoulder Press', 'Machine Shoulder (Military) Press', 'Barbell Shoulder Press', 'Kettlebell Seated Press', 'Shoulder Press - With Bands'],
+  ombro: ['Dumbbell Shoulder Press', 'Machine Shoulder (Military) Press', 'Barbell Shoulder Press', 'Kettlebell Seated Press', 'Shoulder Press - With Bands', 'Pike Push-Up'],
   militar: ['Barbell Shoulder Press', 'Dumbbell Shoulder Press', 'Machine Shoulder (Military) Press', 'Shoulder Press - With Bands'],
   lateral: ['Side Lateral Raise', 'Cable Seated Lateral Raise', 'Lateral Raise - With Bands'],
   posterior: ['Face Pull', 'Reverse Machine Flyes', 'Reverse Flyes', 'Band Pull Apart'],
@@ -37,9 +37,9 @@ const V = {     // vaga do treino -> opções em ordem de preferência
 const COMPOSTO = new Set(['agachar', 'agachar2', 'quadril', 'terra', 'supino', 'inclinado', 'militar', 'ombro', 'puxada', 'remada', 'remada2', 'avanco']);
 export const LESOES = { joelho: 'Joelho', ombro: 'Ombro', lombar: 'Lombar', punho: 'Punho', cotovelo: 'Cotovelo', quadril: 'Quadril', tornozelo: 'Tornozelo', pescoco: 'Pescoço' };
 const EVITA = {   // retirados do gerador quando há dor ou lesão na região
-  joelho: /Squat|Lunge|Step Ups|Leg Extensions|Burpee|Jumping|Leg Press/, ombro: /Shoulder Press|Military|Barbell Bench|Incline Bench|Dips|Crossover|Dumbbell Flyes|Pullups|Lateral Raise|Pullover|Push-?[Uu]p|Burpee/,
-  lombar: /Deadlift|Barbell Squat|Bent Over|Swings|Good Morning|Superman|Barbell Shoulder|Burpee|Hanging/, punho: /Push-?[Uu]p|Burpee|Barbell Curl|Mountain|Dips/, cotovelo: /Skull|Overhead|Triceps Extension|Barbell Curl|Dips|Chin-Up|Close Triceps/,
-  quadril: /Squat|Lunge|Deadlift|Step Ups|Hip Thrust|Swings|Leg Press/, tornozelo: /Calf|Jumping|Burpee|Lunge|Step Ups|Mountain/, pescoco: /Shrug|Barbell Shoulder|Barbell Squat|Crunch(es)?$|Upright/,
+  joelho: /Squat|Lunge|Step Ups|Leg Extensions|Burpee|Jump|Leg Press|Wall Sit|Knee Push-Up/, ombro: /Shoulder Press|Military|Barbell Bench|Incline Bench|Dips|Crossover|Dumbbell Flyes|Pullups|Lateral Raise|Pullover|Push-?[Uu]p|Burpee|Snow Angel/,
+  lombar: /Deadlift|Barbell Squat|Bent Over|Swings|Good Morning|Superman|Barbell Shoulder|Burpee|Hanging|Snow Angel|Jackknife/, punho: /Push-?[Uu]p|Burpee|Barbell Curl|Mountain|Dips/, cotovelo: /Skull|Overhead|Triceps Extension|Barbell Curl|Dips|Chin-Up|Close Triceps/,
+  quadril: /Squat|Lunge|Deadlift|Step Ups|Hip Thrust|Swings|Leg Press|Wall Sit|Jump/, tornozelo: /Calf|Jump|Burpee|Lunge|Step Ups|Mountain/, pescoco: /Shrug|Barbell Shoulder|Barbell Squat|Crunch(es)?$|Upright|Air Bike|Jackknife/,
 };
 const D = {
   corpoA: ['Corpo inteiro A', ['agachar', 'supino', 'remada', 'quadril', 'lateral', 'abdomen']],
@@ -59,6 +59,29 @@ const D = {
 };
 const AG = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 6] };
 const PARAM = { hipertrofia: { c: [6, 10, 120, 3], i: [10, 15, 75, 3], rir: 2 }, forca: { c: [3, 6, 180, 4], i: [8, 12, 90, 3], rir: 2 }, emagrecimento: { c: [8, 12, 90, 3], i: [12, 15, 60, 3], rir: 2 }, condicionamento: { c: [12, 20, 45, 3], i: [15, 20, 45, 3], rir: 3 } };
+// Calistenia em casa: só chão e parede. Cada vaga tem as opções de iniciante, intermediário e avançado.
+const K = {
+  agachar: [['Bodyweight Squat'], ['Freehand Jump Squat'], ['Split Jump']], agachar2: [['Bodyweight Walking Lunge'], ['Bodyweight Walking Lunge'], ['Freehand Jump Squat']], parede: [['Wall Sit'], ['Wall Sit'], ['Wall Sit']],
+  empurrar: [['Knee Push-Up'], ['Pushups'], ['Plyo Push-up']], empurrar2: [['Knee Push-Up'], ['Push-Up Wide'], ['Pushups (Close and Wide Hand Positions)']], triceps: [['Dead Bug'], ['Push-Ups - Close Triceps Position'], ['Push-Ups - Close Triceps Position']], ombro: [[], ['Pike Push-Up'], ['Pike Push-Up']],
+  costas: [['Superman'], ['Superman'], ['Superman']], costas2: [['Reverse Snow Angel', 'Superman'], ['Reverse Snow Angel', 'Superman'], ['Reverse Snow Angel', 'Superman']],
+  quadril: [['Butt Lift (Bridge)'], ['Single Leg Glute Bridge'], ['Single Leg Glute Bridge']], gluteo: [['Glute Kickback'], ['Glute Kickback'], ['Glute Kickback']], panturrilha: [['Bodyweight Calf Raise'], ['Single-Leg Calf Raise'], ['Single-Leg Calf Raise']],
+  centro: [['Dead Bug'], ['Reverse Crunch'], ['Jackknife Sit-Up', 'Reverse Crunch']], centro2: [['Crunches', 'Dead Bug'], ['Air Bike', 'Dead Bug'], ['Air Bike', 'Dead Bug']], prancha: [['Plank'], ['Plank'], ['Plank']], lado: [['Side Bridge'], ['Side Bridge'], ['Side Bridge']], folego: [['Jumping Jacks'], ['Mountain Climbers'], ['Burpees']],
+};
+const KD = {
+  A: ['Corpo inteiro A', ['agachar', 'empurrar', 'costas', 'quadril', 'triceps', 'prancha']], B: ['Corpo inteiro B', ['parede', 'empurrar2', 'costas2', 'gluteo', 'ombro', 'panturrilha', 'centro']], C: ['Corpo inteiro C', ['agachar2', 'empurrar', 'costas', 'lado', 'centro2', 'folego']],
+  S1: ['Superiores A', ['empurrar', 'costas', 'ombro', 'costas2', 'triceps', 'prancha']], I1: ['Pernas e abdômen A', ['agachar', 'quadril', 'parede', 'panturrilha', 'centro']], S2: ['Superiores B', ['empurrar2', 'costas2', 'ombro', 'costas', 'lado', 'folego']], I2: ['Pernas e abdômen B', ['agachar2', 'gluteo', 'quadril', 'panturrilha', 'centro2']],
+};
+const KDIV = { 1: ['A'], 2: ['A', 'B'], 3: ['A', 'B', 'C'], 4: ['S1', 'I1', 'S2', 'I2'], 5: ['S1', 'I1', 'S2', 'I2', 'C'], 6: ['S1', 'I1', 'S2', 'I2', 'S1', 'I1'] };
+export const NIVEIS_CAL = [['beginner', 'Iniciante', 'Flexão com joelhos no chão, agachamento e pranchas curtas'], ['intermediate', 'Intermediário', 'Para quem já faz 10 flexões completas'], ['expert', 'Avançado', 'Saltos, flexão com impulso e burpee. Para quem já faz 20 flexões completas']];
+const KP = [{ s: 3, r: [8, 12], t: [20, 30], d: 60, rir: 3 }, { s: 3, r: [10, 15], t: [30, 45], d: 60, rir: 2 }, { s: 4, r: [10, 15], t: [40, 60], d: 75, rir: 2 }];
+export function montarCalistenia(chave, nivel, lesoes = [], minutos = 0) {
+  const n = Math.max(0, NIVEIS_CAL.findIndex(x => x[0] === nivel)), [nome, vagas] = KD[chave], p = KP[n], usados = new Set(), ex = [];
+  for (const v of vagas) {
+    const x = K[v][n].concat(n ? K[v].slice(0, n).reverse().flat() : []).filter(e => !lesoes.some(l => EVITA[l]?.test(e))).map(porNomeEn).find(e => e && !usados.has(e.i)); if (!x) continue;      // com dor na região, tenta a versão mais leve
+    usados.add(x.i); const forte = /Plyo|Split Jump|Jump Squat|Pike|Burpees/.test(x.e), [min, max] = x.t ? p.t : forte ? [6, 10] : p.r; ex.push({ id: x.i, series: x.e === 'Superman' ? 3 : p.s, min, max, rir: p.rir, descanso: forte ? 90 : p.d, tecnica: 'normal', grupo: '', tempo: !!x.t, nota: '' });
+  }
+  return { nome, ex: caber(ex, minutos) };
+}
 const TODOS_EQ = null;
 export const MODELOS = [
   { id: 'corpo3', nome: 'Corpo inteiro 3x', txt: '3 dias. Ótimo para começar ou para quem tem pouco tempo.', dias: ['corpoA', 'corpoB', 'corpoC'], obj: 'hipertrofia', nivel: 'beginner' },
@@ -69,7 +92,6 @@ export const MODELOS = [
   { id: 'forca', nome: 'Força 3x', txt: '3 dias. Poucas repetições e descanso longo.', dias: ['corpoA', 'corpoB', 'corpoC'], obj: 'forca', nivel: 'intermediate' },
   { id: 'halteres', nome: 'Em casa com halteres', txt: '3 dias. Halteres e um banco ou cadeira firme.', dias: ['corpoA', 'corpoB', 'corpoC'], obj: 'hipertrofia', nivel: 'beginner', eq: ['body only', 'dumbbell', 'banco'] },
   { id: 'elastico', nome: 'Em casa com elásticos', txt: '3 dias. Só elásticos e o peso do corpo.', dias: ['corpoA', 'corpoB', 'corpoC'], obj: 'hipertrofia', nivel: 'beginner', eq: ['body only', 'bands'] },
-  { id: 'livre', nome: 'Sem equipamento', txt: '3 dias. Só o peso do corpo.', dias: ['corpoA', 'corpoB', 'corpoC'], obj: 'emagrecimento', nivel: 'beginner', eq: ['body only'] },
   { id: 'circuito', nome: 'Circuito de condicionamento', txt: '3 dias. Pouco descanso e fôlego alto.', dias: ['circ1', 'circ2', 'circ1'], obj: 'condicionamento', nivel: 'beginner' },
 ];
 function escolher(vaga, eq, lesoes, nivel, usados) {
@@ -89,21 +111,23 @@ export function montarDia(chave, { eq = TODOS_EQ, lesoes = [], nivel = 'intermed
     const [min, max, desc, ser] = COMPOSTO.has(v) ? p.c : p.i, leve = x.q === 'body only' && !x.t;
     ex.push({ id: x.i, series: ser + (nivel === 'expert' && COMPOSTO.has(v) ? 1 : 0), min: x.t ? 30 : leve && max < 15 ? 8 : min, max: x.t ? 45 : leve && max < 15 ? 15 : max, rir: p.rir, descanso: circ ? 20 : desc, tecnica: 'normal', grupo: circ ? 'A' : '', tempo: !!x.t, nota: '' });
   }
-  // corta pelo tempo: primeiro séries, depois os últimos exercícios
+  return { nome, ex: caber(ex, minutos) };
+}
+function caber(ex, minutos) {     // corta pelo tempo: primeiro séries, depois os últimos exercícios
   const total = () => ex.reduce((a, e) => a + segundos(e), 300);
   if (minutos) { while (total() > minutos * 60 && ex.some(e => e.series > 2)) { const e = [...ex].reverse().find(e => e.series > 2); e.series--; } while (total() > minutos * 60 && ex.length > 3) ex.pop(); }
-  return { nome, ex };
+  return ex;
 }
 export const minutosRotina = r => Math.round((r.ex.reduce((a, e) => a + (e.tecnica === 'emom' || e.tecnica === 'amrap' ? (e.minutos || 10) * 60 : segundos(e)), 0) + 300) / 60);
 const DIVISAO = { 1: ['corpoA'], 2: ['corpoA', 'corpoB'], 3: ['corpoA', 'corpoB', 'corpoC'], 4: ['supA', 'infA', 'supB', 'infB'], 5: ['empurrar', 'puxar', 'pernas', 'supB', 'infB'], 6: ['empurrar', 'puxar', 'pernas', 'empurrar', 'puxar', 'pernas'] };
 export function gerar(o) {       // o: {nome, dias:[chaves] | n, diasSemana?, ...}
-  const chaves = o.chaves || (o.obj === 'condicionamento' ? Array.from({ length: Math.min(6, o.n) }, (_, i) => i % 2 ? 'circ2' : 'circ1') : DIVISAO[Math.min(6, Math.max(1, o.n))]);
+  const chaves = o.calistenia ? KDIV[Math.min(6, Math.max(1, o.n))] : o.chaves || (o.obj === 'condicionamento' ? Array.from({ length: Math.min(6, o.n) }, (_, i) => i % 2 ? 'circ2' : 'circ1') : DIVISAO[Math.min(6, Math.max(1, o.n))]);
   const rotinas = [], porChave = {}, ids = [];
-  for (const k of chaves) { if (!porChave[k]) { const r = { id: novoId(), ...montarDia(k, o), criada: hoje() }; if (!r.ex.length) continue; porChave[k] = r; rotinas.push(r); } ids.push(porChave[k].id); }
+  for (const k of chaves) { if (!porChave[k]) { const r = { id: novoId(), ...(o.calistenia ? montarCalistenia(k, o.nivel, o.lesoes, o.minutos) : montarDia(k, o)), criada: hoje() }; if (!r.ex.length) continue; porChave[k] = r; rotinas.push(r); } ids.push(porChave[k].id); }
   const dias = o.diasSemana?.length === ids.length ? [...o.diasSemana].sort((a, b) => (a || 7) - (b || 7)) : AG[Math.min(6, ids.length)] || [], agenda = {};
   dias.forEach((d, i) => { agenda[d] = ids[i]; });
   return { rotinas, programa: { id: novoId(), nome: o.nome, rotinas: rotinas.map(r => r.id), agenda, inicio: hoje(), semanas: 8, deload: o.nivel === 'beginner' ? 0 : 5, modelo: 'fixa', ativo: true }, cortes: lesoesTxt(o.lesoes) };
 }
 const lesoesTxt = l => l?.length ? `Retirei exercícios que costumam incomodar: ${l.map(x => LESOES[x].toLowerCase()).join(', ')}. Isso não substitui avaliação médica ou fisioterápica.` : '';
-export const conferirVagas = () => Object.values(V).flat().filter(n => !porNomeEn(n));
+export const conferirVagas = () => [...Object.values(V).flat(), ...Object.values(K).flat(2)].filter(n => !porNomeEn(n));
 export const conferirRotina = r => r.ex.every(e => exercicio(e.id));

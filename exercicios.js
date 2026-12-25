@@ -16,7 +16,7 @@ export const mini = x => x.g.length && ajustes().fotosEx ? h`<img class="mini" s
 // demonstração: alterna as fotos reais do começo e do fim do movimento
 const PARADO = /stretching/;
 export const temDemo = x => x.g.length > 1 && ajustes().fotosEx;
-export const demo = x => temDemo(x) ? h`<figure class="demo${PARADO.test(x.c) || x.t ? ' lenta' : ''}"><button type="button" data-a="pausarDemo" aria-pressed="false" aria-label="Pausar a demonstração de ${x.n}">${x.g.slice(0, 2).map((_, i) => h`<img src="${fotoUrl(x, i)}" crossorigin="anonymous" alt="${x.n}, ${i ? 'fim' : 'começo'} do movimento" data-foto>`)}<span class="demo-ic">${ic('play', 26)}</span></button><figcaption><span>Toque para pausar. </span>Fotos do projeto free-exercise-db, com autoria não confirmada.</figcaption></figure>` : '';
+export const demo = x => temDemo(x) ? h`<figure class="demo${PARADO.test(x.c) || x.t ? ' lenta' : ''}"><button type="button" data-a="pausarDemo" aria-pressed="false" aria-label="Pausar a demonstração de ${x.n}">${x.g.slice(0, 2).map((_, i) => h`<img src="${fotoUrl(x, i)}" crossorigin="anonymous" alt="${x.n}, ${i ? 'fim' : 'começo'} do movimento" data-foto>`)}<span class="demo-ic">${ic('play', 26)}</span></button><figcaption><span>Toque para pausar. </span>${x.d ? 'Desenho feito para este app.' : 'Fotos do projeto free-exercise-db, com autoria não confirmada.'}</figcaption></figure>` : '';
 export function verDemo(id) {
   const x = exercicio(id); if (!x) return;
   folha(x.n, h`${demo(x)}${x.p.length ? h`<ol class="passos">${x.p.map(s => h`<li>${s}</li>`)}</ol>${!x.meu && !x.r ? h`<p class="nota">Tradução automática do original em inglês.</p>` : ''}` : ''}<a class="bt claro largo" href="#/exercicio/${encodeURIComponent(id)}">Ver tudo sobre o exercício</a>`);

@@ -3,7 +3,7 @@ import { h, ic, cru, reg, folha, fecharFolha, fecharTudo, campo, area, selecao, 
 import { um, todos, salvar, salvarVarios, apagar, novoId } from './dados.js';
 import { perfil, exercicio, nomeEx, MUSCULOS, EQUIP, EXTRAS, equipDisponivel, passoDe, rodape, corpo } from './comum.js';
 import { segunda, semanaDoPrograma, aplicarSemana, PERIODIZACAO, OBJETIVOS } from './calculos.js';
-import { MODELOS, gerar, minutosRotina, LESOES } from './gerador.js';
+import { MODELOS, gerar, minutosRotina, LESOES, NIVEIS_CAL } from './gerador.js';
 import { ABAS_TREINO, escolherExercicio } from './exercicios.js';
 import { sessoes, volumeSessao, seriesSessao, treinosNaSemana } from './registros.js';
 import { ir, pintar } from './rotas.js';
@@ -65,7 +65,7 @@ function folhaItem(n) {
     <button class="bt largo">Salvar</button><button class="bt claro largo" type="button" data-a="trocarItem" data-n="${n}">Trocar exercício</button></form>`);
 }
 // ---------- modelos e gerador ----------
-export const telaModelos = () => ({ titulo: 'Modelos prontos', aba: 'treino', volta: 'rotinas', html: h`<p class="fraco">Os exercícios são trocados conforme o equipamento do seu perfil.</p>${MODELOS.map(m => h`<article class="cartao"><h3>${m.nome}</h3><p class="fraco">${m.txt}</p><button class="bt claro largo" type="button" data-a="usarModelo" data-id="${m.id}">Usar este modelo</button></article>`)}${rodape()}` });
+export const telaModelos = () => ({ titulo: 'Modelos prontos', aba: 'treino', volta: 'rotinas', html: h`<p class="fraco">Os exercícios são trocados conforme o equipamento do seu perfil.</p><article class="cartao"><h3>Calistenia em casa</h3><p class="fraco">Sem equipamento, só o peso do corpo. Três níveis, nos dias do seu perfil.</p><button class="bt largo" type="button" data-a="calistenia">Escolher o nível</button></article>${MODELOS.map(m => h`<article class="cartao"><h3>${m.nome}</h3><p class="fraco">${m.txt}</p><button class="bt claro largo" type="button" data-a="usarModelo" data-id="${m.id}">Usar este modelo</button></article>`)}${rodape()}` });
 function abrirGerador() {
   const p = perfil() || {};
   folha('Gerar treino', h`<form data-f="gerar"><fieldset><legend>Objetivo</legend>${escolhas('obj', Object.entries(OBJETIVOS).map(([k, o]) => [k, o.nome]), p.objetivo || 'hipertrofia', false, 'duas')}</fieldset>
@@ -98,8 +98,12 @@ export function telaCalendario() {
 }
 reg({
   criarTreino: () => { const op = (a, t, sub, i) => h`<button class="item" type="button" data-a="fazR" data-f="${a}">${ic(i, 22)}<span class="item-t"><b>${t}</b><small>${sub}</small></span>${ic('frente', 18)}</button>`;
-    folha('Criar treino', h`<div class="lista">${op('abrirGerador', 'Montar para mim', 'O app escolhe pelo seu objetivo, tempo e equipamento', 'treino')}${op('verModelos', 'Usar um modelo pronto', 'Divisões conhecidas, como ABC e corpo inteiro', 'lista')}${op('novaRotina', 'Criar do zero', 'Você escolhe cada exercício', 'edita')}${todos('rotinas').length ? op('novoPrograma', 'Organizar a semana', 'Junte seus treinos em um plano, com os dias de cada um', 'calend') : ''}</div>`); },
+    folha('Criar treino', h`<div class="lista">${op('abrirGerador', 'Montar para mim', 'O app escolhe pelo seu objetivo, tempo e equipamento', 'treino')}${op('calistenia', 'Calistenia em casa', 'Sem equipamento, só o peso do corpo', 'perfil')}${op('verModelos', 'Usar um modelo pronto', 'Divisões conhecidas, como ABC e corpo inteiro', 'lista')}${op('novaRotina', 'Criar do zero', 'Você escolhe cada exercício', 'edita')}${todos('rotinas').length ? op('novoPrograma', 'Organizar a semana', 'Junte seus treinos em um plano, com os dias de cada um', 'calend') : ''}</div>`); },
   verModelos: () => ir('modelos'),
+  calistenia: () => { const n = Math.min(6, perfil()?.diasSemana?.length || 3); folha('Calistenia em casa', h`<p>Só o chão e uma parede. São ${plural(n, 'treino', 'treinos')} por semana, nos dias do seu perfil. Escolha o seu nível:</p><div class="lista">${NIVEIS_CAL.map(([v, t, s]) => h`<button class="item" type="button" data-a="usarCalistenia" data-v="${v}"><span class="item-t"><b>${t}</b><small>${s}</small></span>${ic('frente', 18)}</button>`)}</div><p class="nota">Quando todas as séries chegarem ao máximo de repetições, passe para o próximo nível. Sem barra fixa, as costas trabalham menos do que na academia.</p>`); },
+  usarCalistenia: async ({ v }) => { const p = perfil() || {}, ds = p.diasSemana?.map(Number); if (programaAtivo() && !await confirmar('Trocar de plano?', 'O plano atual fica guardado em Meus treinos.', 'Trocar')) return;
+    const g = gerar({ calistenia: true, nome: `Calistenia, ${NIVEIS_CAL.find(x => x[0] === v)[1].toLowerCase()}`, n: ds?.length || 3, lesoes: p.lesoes || [], nivel: v, minutos: p.minutos || 0, diasSemana: ds });
+    if (!g.rotinas.length) return aviso('Com as lesões do seu perfil não sobrou exercício. Reveja o perfil.', 'erro'); await instalar(g); fecharTudo(); ir('rotinas'); aviso(g.cortes || 'Plano pronto e em uso'); },
   novaRotina: async () => { const r = await salvar('rotinas', { nome: 'Novo treino', ex: [], criada: hoje() }); ir('rotina/' + r.id); },
   addItem: async () => { const x = await escolherExercicio(); if (x) { R.ex.push(itemNovo(x)); await guardarR(); } },
   editarItem: ({ n }) => folhaItem(+n),

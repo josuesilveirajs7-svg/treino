@@ -90,13 +90,14 @@ export const LOCAIS = { a: 'Academia', c: 'Calistenia', m: 'Os dois' };
 export function planejarSemana(div, locais, obj) {     // locais: 'a', 'c' ou 'm' (os dois no mesmo dia), um por dia de treino
   const n = locais.length, min = { supinf: 2, abc: 3, abcd: 4, abcde: 5 }[div] || 1;
   if (n < min) return { erro: `${DIVISOES.find(x => x[0] === div)[1]} precisa de pelo menos ${min} dias de treino. Você marcou ${n}.` };
-  const circ = obj === 'condicionamento' && div === 'auto', l = div !== 'auto' ? PARES[div] : n < 4 ? PARES.corpo : n === 5 ? PAR5 : n === 4 ? PARES.supinf : PARES.abc;
+  const circ = obj + '' === 'condicionamento' && div === 'auto', l = div !== 'auto' ? PARES[div] : n < 4 ? PARES.corpo : n === 5 ? PAR5 : n === 4 ? PARES.supinf : PARES.abc;
   return { dias: locais.map((m, i) => { const [a, c] = l[i % l.length], g = circ ? ['circ1', 'circ2'][i % 2] : a; return { m, a: g, c, nome: m === 'c' ? KD[c][0] : D[g][0] }; }) };
 }
 function montarMisto({ m, a, c, nome }, o) {
   if (m === 'a') return montarDia(a, o); if (m === 'c') return montarCalistenia(c, o.nivel, o.lesoes, o.minutos);
   const [x, y] = o.minutos <= 30 ? [2, 2] : o.minutos <= 45 ? [3, 3] : [4, 4], g = montarDia(a, { ...o, minutos: 0 }).ex.slice(0, x), usados = new Set(g.map(e => e.id));
-  return { nome, ex: caber([...g, ...montarCalistenia(c, o.nivel, o.lesoes, 0).ex.filter(e => !usados.has(e.id)).slice(0, y)], o.minutos) };
+  const cal = montarCalistenia(c, o.nivel, o.lesoes, 0).ex.filter(e => !usados.has(e.id)), fecha = [].concat(o.obj).includes('condicionamento') && cal.length > y;      // com condicionamento, termina no exercício de fôlego
+  return { nome, ex: caber([...g, ...(fecha ? [...cal.slice(0, y - 1), cal.at(-1)] : cal.slice(0, y))], o.minutos) };
 }
 const KDIV = { 1: ['A'], 2: ['A', 'B'], 3: ['A', 'B', 'C'], 4: ['S1', 'I1', 'S2', 'I2'], 5: ['S1', 'I1', 'S2', 'I2', 'C'], 6: ['S1', 'I1', 'S2', 'I2', 'S3', 'I3'] };
 export const NIVEIS_CAL = [['beginner', 'Iniciante', 'Flexão com joelhos no chão, agachamento e pranchas curtas'], ['intermediate', 'Intermediário', 'Para quem já faz 10 flexões completas'], ['expert', 'Avançado', 'Saltos, flexão com impulso e burpee. Para quem já faz 20 flexões completas']];
@@ -132,14 +133,25 @@ function escolher(vaga, eq, lesoes, nivel, usados) {
   return null;
 }
 const segundos = e => e.series * ((e.tempo ? 35 : 42) + e.descanso) + 50;
+// mais de um objetivo: força manda nos exercícios principais, massa nos isolados, perder gordura encurta o descanso e condicionamento fecha com fôlego
+function parametros(objs) {
+  if (objs.length === 1) return PARAM[objs[0]];
+  const tem = o => objs.includes(o), pega = (...l) => PARAM[l.find(tem)], seca = tem('emagrecimento') || tem('condicionamento');
+  const c = [...pega('forca', 'hipertrofia', 'emagrecimento', 'condicionamento').c], i = [...pega('hipertrofia', 'emagrecimento', 'condicionamento', 'forca').i];
+  if (seca) { c[2] = Math.min(c[2], tem('forca') ? 150 : 90); i[2] = Math.min(i[2], 60); } return { c, i, rir: 2 };
+}
 export function montarDia(chave, { eq = TODOS_EQ, lesoes = [], nivel = 'intermediate', obj = 'hipertrofia', minutos = 0 }) {
-  const [nome, vagas] = D[chave], p = PARAM[obj], usados = new Set(), ex = [], circ = obj === 'condicionamento';
+  const objs = [].concat(obj), [nome, vagas] = D[chave], p = parametros(objs), usados = new Set(), ex = [], circ = objs.length === 1 && objs[0] === 'condicionamento';
   for (const v of vagas) {
     const x = escolher(v, eq, lesoes, nivel, usados); if (!x) continue; usados.add(x.i);
     const [min, max, desc, ser] = COMPOSTO.has(v) ? p.c : p.i, leve = x.q === 'body only' && !x.t;
     ex.push({ id: x.i, series: ser + (nivel === 'expert' && COMPOSTO.has(v) ? 1 : 0), min: x.t ? 30 : leve && max < 15 ? 8 : min, max: x.t ? 45 : leve && max < 15 ? 15 : max, rir: p.rir, descanso: circ ? 20 : desc, tecnica: 'normal', grupo: circ ? 'A' : '', tempo: !!x.t, nota: '' });
   }
-  return { nome, ex: caber(ex, minutos) };
+  const curto = minutos && minutos <= 30; if (curto && objs.length > 1) ex.forEach(e => { e.descanso = Math.min(e.descanso, 90); });      // treino curto: cabe no tempo sem perder exercício
+  const fim = !curto && objs.length > 1 && objs.includes('condicionamento') && escolher('folego', eq, lesoes, nivel, usados);
+  if (!fim) return { nome, ex: caber(ex, minutos) };
+  const f = { id: fim.i, series: 3, min: fim.t ? 30 : 10, max: fim.t ? 45 : 15, rir: 2, descanso: 30, tecnica: 'normal', grupo: '', tempo: !!fim.t, nota: '' };
+  return { nome, ex: [...caber(ex, minutos && minutos - segundos(f) / 60), f] };
 }
 function caber(ex, minutos) {     // corta pelo tempo: primeiro séries, depois os últimos exercícios
   const total = () => ex.reduce((a, e) => a + segundos(e), 300);

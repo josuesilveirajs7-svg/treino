@@ -70,7 +70,7 @@ const emOrdem = ds => ds.map(Number).sort((a, b) => (a || 7) - (b || 7)).slice(0
 function lerSemana(f, ant = {}) {      // o que está marcado no formulário: dias, local de cada um e divisão
   const onde = marcados(f, 'onde'), dias = emOrdem(marcados(f, 'dias')), dois = onde.length === 2;
   const locais = dias.map((d, i) => dois ? f.elements['loc' + d]?.value || ant[d] || (i % 2 ? 'c' : 'a') : onde[0] || '');
-  return { onde, dias, dois, locais, div: marcados(f, 'div')[0] || 'auto', obj: marcados(f, 'obj')[0] || 'hipertrofia' };
+  return { onde, dias, dois, locais, div: marcados(f, 'div')[0] || 'auto', obj: marcados(f, 'obj') };
 }
 function pintarSemana(f, ant) {
   const s = lerSemana(f, ant), foco = document.activeElement?.name, p = s.onde.length && s.dias.length ? planejarSemana(s.div, s.locais, s.obj) : { erro: s.onde.length ? 'Escolha pelo menos um dia.' : 'Marque academia, calistenia ou os dois.' };
@@ -84,7 +84,7 @@ function abrirGerador() {
     <fieldset><legend>Dias de treino</legend>${escolhas('dias', [1, 2, 3, 4, 5, 6, 0].map(d => [d, DIA3[d]]), (p.diasSemana || [1, 3, 5]).map(Number), true, 'chips')}</fieldset>
     <fieldset><legend>Divisão</legend>${escolhas('div', DIVISOES, at?.div || 'auto', false, 'duas')}</fieldset>
     <fieldset><legend>Sua semana</legend><div id="cron"></div></fieldset>
-    <fieldset><legend>Objetivo</legend>${escolhas('obj', Object.entries(OBJETIVOS).map(([k, o]) => [k, o.nome]), p.objetivo || 'hipertrofia', false, 'duas')}</fieldset>
+    <fieldset><legend>Objetivo. Pode marcar mais de um.</legend>${escolhas('obj', Object.entries(OBJETIVOS).map(([k, o]) => [k, o.nome]), at?.objs || [p.objetivo || 'hipertrofia'], true, 'duas')}</fieldset>
     ${selecao('Tempo por treino', 'min', [20, 30, 45, 60, 75, 90].map(m => [m, `${m} minutos`]), p.minutos || 60)}${selecao('Nível', 'nivel', [['beginner', 'Iniciante'], ['intermediate', 'Intermediário'], ['expert', 'Avançado']], p.nivel || 'beginner')}<p class="nota" id="nota-cal">Na calistenia, intermediário é para quem já faz 10 flexões completas, e avançado, 20.</p>
     <fieldset id="eq-ger"><legend>Equipamento</legend>${escolhas('eq', Object.entries({ ...EQUIP, ...EXTRAS }), equipDisponivel(), true, 'chips')}</fieldset>
     <fieldset><legend>Dor ou lesão</legend>${escolhas('les', Object.entries(LESOES), p.lesoes || [], true, 'chips')}</fieldset><button class="bt largo">Gerar treino</button></form>`)); f.closest('dialog').classList.add('alta'); pintarSemana(f, ant);
@@ -141,10 +141,10 @@ reg({
   definirDia: async ({ d, id }) => { const p = structuredClone(programaAtivo()); if (id) { p.agenda[d] = id; if (!p.rotinas.includes(id)) p.rotinas.push(id); } else delete p.agenda[d]; await salvar('programas', p); fecharFolha(); pintar(); },
 }, { semanaGer: (_, f) => pintarSemana(f), rotNome: async (_, el) => { R.nome = el.value.trim() || 'Treino'; await salvar('rotinas', R); }, rotNotas: async (_, el) => { R.notas = el.value; await salvar('rotinas', R); } }, {
   itemRotina: async (d, f) => { const e = R.ex[+d.n], n = (k, a, b, c) => Math.min(b, Math.max(a, Math.round(num(d[k]) ?? c))); e.series = n('series', 1, 20, 3); e.min = n('min', 1, 3600, 8); e.max = Math.max(e.min, n('max', 1, 3600, 12)); e.descanso = n('descanso', 0, 900, 90); if ('rir' in d) e.rir = n('rir', 0, 6, 2); e.tecnica = d.tecnica; e.minutos = n('minutos', 1, 90, 10); e.grupo = d.grupo; e.aquece = !!d.aquece; e.nota = d.nota.trim(); fecharFolha(); await guardarR(); },
-  gerar: async (d, f) => { const s = lerSemana(f), so = !s.dois && s.onde[0], eq = marcados(f, 'eq'); if (!s.onde.length) return aviso('Marque academia, calistenia ou os dois.', 'erro'); if (!s.dias.length) return aviso('Escolha pelo menos um dia.', 'erro'); if (so !== 'c' && !eq.length) return aviso('Marque pelo menos "Peso do corpo".', 'erro');
+  gerar: async (d, f) => { const s = lerSemana(f), so = !s.dois && s.onde[0], eq = marcados(f, 'eq'); if (!s.onde.length) return aviso('Marque academia, calistenia ou os dois.', 'erro'); if (!s.dias.length) return aviso('Escolha pelo menos um dia.', 'erro'); if (!s.obj.length) return aviso('Escolha pelo menos um objetivo.', 'erro'); if (so !== 'c' && !eq.length) return aviso('Marque pelo menos "Peso do corpo".', 'erro');
     const pl = planejarSemana(s.div, s.locais, s.obj); if (pl.erro) return aviso(pl.erro, 'erro');
-    const tipo = s.locais.every(x => x === 'c') ? 'Calistenia' : s.locais.every(x => x === 'a') ? OBJETIVOS[d.obj].nome : 'Academia e calistenia', nd = s.div === 'auto' ? '' : ` ${DIVISOES.find(x => x[0] === s.div)[1]}`;
-    const g = gerar({ nome: `${tipo}${nd}, ${plural(s.dias.length, 'dia', 'dias')}`, semana: pl.dias, diasSemana: s.dias, obj: d.obj, minutos: +d.min, nivel: d.nivel, eq, lesoes: marcados(f, 'les'), guardar: { div: s.div, locais: Object.fromEntries(s.dias.map((x, i) => [x, s.locais[i]])) } });
+    const tipo = s.locais.every(x => x === 'c') ? 'Calistenia' : s.locais.every(x => x === 'a') ? s.obj.length > 2 ? `${s.obj.length} objetivos` : s.obj.map((k, i) => i ? OBJETIVOS[k].nome.toLowerCase() : OBJETIVOS[k].nome).join(' e ') : 'Academia e calistenia', nd = s.div === 'auto' ? '' : ` ${DIVISOES.find(x => x[0] === s.div)[1]}`;
+    const g = gerar({ nome: `${tipo}${nd}, ${plural(s.dias.length, 'dia', 'dias')}`, semana: pl.dias, diasSemana: s.dias, obj: s.obj, minutos: +d.min, nivel: d.nivel, eq, lesoes: marcados(f, 'les'), guardar: { objs: s.obj, div: s.div, locais: Object.fromEntries(s.dias.map((x, i) => [x, s.locais[i]])) } });
     if (!g.rotinas.length) return aviso('Não sobrou exercício com essas opções. Marque mais equipamentos.', 'erro'); await instalar(g); fecharTudo(); ir('rotinas'); aviso(g.cortes || 'Treino montado. Ajuste o que quiser.'); },
   programa: async d => { const ant = um('programas', d.id) || {}, agenda = {}; for (let i = 0; i < 7; i++) if (d['d' + i]) agenda[i] = d['d' + i]; const ativo = !!d.ativo;
     if (ativo) await salvarVarios('programas', todos('programas').filter(p => p.ativo && p.id !== d.id).map(p => ({ ...p, ativo: false })));

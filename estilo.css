@@ -101,3 +101,5 @@ html:has(body.noite) { background: #101215; } .abrindo { min-height: 90dvh; disp
 @media (max-width: 350px) { .semana { gap: 2px; } .semana i { width: 14px; height: 15px; } .rank .linha-rank { gap: 7px; } .rank .pos { width: 24px; } .abas a { font-size: 13px; padding: 0 3px; } .serie { grid-template-columns: 34px 1fr 1fr 40px 50px; gap: 4px; } .rapidos { grid-template-columns: 1fr; } }
 .bt.google { background: #fff; color: #1f1f1f; border: 1px solid #747775; }
 .ou { text-align: center; color: var(--fraco, inherit); margin: 4px 0; }
+.cron { display: grid; gap: 8px; } .cron-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; } .cron-l > div { min-width: 0; } .cron-l small { display: block; } .cron-l .campo { flex: 0 0 142px; } #cron { display: grid; gap: 10px; }
+.aviso-min { color: var(--erro); font-weight: 600; font-size: 15px; }

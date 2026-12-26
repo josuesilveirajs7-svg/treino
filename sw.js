@@ -1,5 +1,5 @@
 // Deixa o app abrir sem internet. Ao publicar arquivos novos, mude o número da versão.
-const VERSAO = 'carga-14';
+const VERSAO = 'carga-15';
 const FOTOS = 'carga-fotos-1', MAX_FOTOS = 300;
 const ARQUIVOS = ['./', './index.html', './estilo.css', './app.js', './conta.js', './inicio.js', './dados.js', './calculos.js', './ui.js', './comum.js', './rotas.js', './registros.js', './exercicios.js', './gerador.js', './planos.js', './sessao.js', './cardio.js', './evolucao.js', './relatorios.js', './imagem.js', './pdf.js', './alimentos.js', './dieta.js', './cardapio.js', './habitos.js', './lembretes.js', './marca.js', './entrada.js', './ranking.js', './config.js', './firebase.js', './firebase-base.js', './firebase-ia.js', './ia.js', './zxing.js', './zxing_reader.wasm', './exercicios.json', './taco.json', './archivo.woff2', './manifest.webmanifest', './icone-180.png', './icone-192.png', './icone-512.png', './icone-mascara-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' }))))));
